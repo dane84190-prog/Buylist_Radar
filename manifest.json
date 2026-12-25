@@ -1,0 +1,38 @@
+{
+  "name": "Buylist Radar",
+  "short_name": "BuylistRadar",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+cexit
+{
+  "name": "BuyList Radar",
+  "short_name": "BuyList Radar",
+  "description": "Fast Australian trading card scanner, visual picker, and buylist vault.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090b0e",
+  "theme_color": "#39ff14",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23090b0e'/%3E%3Ccircle cx='96' cy='96' r='64' fill='none' stroke='%2339ff14' stroke-width='10'/%3E%3Ccircle cx='96' cy='96' r='34' fill='none' stroke='%2339ff14' stroke-width='6' opacity='0.5'/%3E%3Ccircle cx='96' cy='96' r='10' fill='%2339ff14'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}

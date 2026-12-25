@@ -1,0 +1,18 @@
+BuyList Radar — Free $0 Launch & Phone Test Guide
+
+FASTEST WAY LIVE (30 seconds, $0, HTTPS included for camera):
+1. Unzip this folder on your computer.
+2. Go to https://app.netlify.com/drop (or Cloudflare Pages -> Upload assets).
+3. Drag and drop the unzipped folder straight into the page.
+4. Open the HTTPS URL it gives you on your phone!
+
+INSTALL AS AN APP ICON:
+- iPhone (Safari): Tap Share -> Add to Home Screen -> Add.
+- Android (Chrome): Tap Menu (3 dots) -> Install app / Add to Home Screen.
+
+FIRST 20-CARD TEST CHECKLIST:
+- Test camera auto-start on first open (no manual retry needed)
+- Tap the Sound Test button to verify audio chimes
+- Test 0.5x ultra-wide vs 1x lens on a spread of 3-4 cards
+- Scan the same card twice to confirm the duplicate guard blocks spam
+- Check AU Shops -> Use My GPS sorts correctly by km away
