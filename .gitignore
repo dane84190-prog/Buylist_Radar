@@ -5,3 +5,10 @@ __pycache__/
 buylist.db
 0
 =
+.env
+__pycache__/
+*.pyc
+*.bak
+buylist.db
+0
+=
