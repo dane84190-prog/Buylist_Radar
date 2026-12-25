@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Buylist Radar</string>
+    <string name="title_activity_main">Buylist Radar</string>
+    <string name="package_name">au.com.vaporxtechnologies.buylistradar</string>
+    <string name="custom_url_scheme">au.com.vaporxtechnologies.buylistradar</string>
+</resources>
