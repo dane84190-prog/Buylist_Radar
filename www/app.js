@@ -622,7 +622,7 @@
     if (!token) return [];
     try {
       const q = encodeURIComponent(query);
-      const data = await fetchJson(`https://www.pricecharting.com/api/products?t=${encodeURIComponent(token)}&q=${q}`);
+      const data = await fetchJson(`/api/search?q=${q}`);
       const list = Array.isArray(data?.products) ? data.products : [];
       return list.slice(0, 6).map((p) => {
         const looseCents = Number(p['loose-price'] || p['cib-price'] || 0);
@@ -651,7 +651,7 @@
     const enc = encodeURIComponent(q);
 
     // Try PriceCharting Legendary API first if key is configured
-    if (state.settings.pcKey) {
+    if (true) {
       const pcHits = await searchPriceCharting(q);
       if (pcHits.length) return pcHits;
     }

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuyList Radar — Partner Approval Queue</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #020617; color: #e2e8f0; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-3xl mx-auto px-4 py-6 space-y-5">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 mb-1.5">
+          ★ Admin Approval Queue
+        </div>
+        <h1 class="text-2xl font-extrabold text-white">Partner Feed Review</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Preview incoming Google Sheet submissions and tap once to publish live.</p>
+      </div>
+      <a href="/" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">← Back to App</a>
+    </header>
+
+    <!-- Admin Token Bar -->
+    <section class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3.5 flex flex-wrap items-center gap-2">
+      <input id="admin-token" type="password" placeholder="Admin token (leave blank if unset on server)"
+        class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+      <button id="save-token-btn" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-300">
+        Save &amp; Refresh
+      </button>
+    </section>
+
+    <div id="toast" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-bold"></div>
+
+    <!-- Pending -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-white">Waiting for Approval</h2>
+        <span id="pending-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40">0</span>
+      </div>
+      <div id="pending-list" class="space-y-3"></div>
+    </section>
+
+    <!-- Partner API Keys -->
+    <section class="space-y-3 pt-2 border-t border-slate-800">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-white">Partner API Keys (Per-Shop)</h2>
+        <span id="keys-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/40">0</span>
+      </div>
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-3.5 space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="key-store-id" type="text" placeholder="store_id (e.g. pokestore-nsw)" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <input id="key-store-name" type="text" placeholder="Store Name (e.g. PokeStore)" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <button id="issue-key-btn" class="rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 px-3 py-2 text-xs font-extrabold text-cyan-300">Issue Unique Key</button>
+        </div>
+        <div id="issued-key-box" class="hidden rounded-xl bg-emerald-950/60 border border-emerald-400/40 p-3 space-y-1.5">
+          <div class="text-[11px] font-bold text-emerald-300">Copy this key now — it is hashed in SQLite and won't be shown again:</div>
+          <div class="flex items-center gap-2">
+            <code id="issued-key-val" class="flex-1 text-[11px] font-mono text-white bg-slate-950/80 px-2.5 py-1.5 rounded-lg break-all"></code>
+            <button id="copy-key-btn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/25 border border-emerald-400/40 text-[11px] font-bold text-emerald-200">Copy</button>
+          </div>
+        </div>
+      </div>
+      <div id="keys-list" class="space-y-2"></div>
+    </section>
+
+    <!-- Live Summary -->
+    <section class="space-y-2.5 pt-2 border-t border-slate-800">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-white">Currently Live Partner Rows</h2>
+        <span id="live-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">0</span>
+      </div>
+      <div id="history-list" class="space-y-2"></div>
+    </section>
+  </div>
+
+  <script>
+    const tokenInput = document.getElementById('admin-token');
+    try { tokenInput.value = localStorage.getItem('buylist_admin_token') || ''; } catch (e) {}
+
+    function showToast(msg, ok = true) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = ok
+        ? 'rounded-xl px-3.5 py-2.5 text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40'
+        : 'rounded-xl px-3.5 py-2.5 text-xs font-bold bg-rose-500/15 text-rose-300 border border-rose-400/40';
+      setTimeout(() => { t.classList.add('hidden'); }, 4500);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    async function loadAll() {
+      try {
+        const [pendRes, allRes, liveRes] = await Promise.all([
+          fetch('/api/partners/pending'),
+          fetch('/api/partners/submissions'),
+          fetch('/api/partners/live')
+        ]);
+        const pend = await pendRes.json();
+        const all = await allRes.json();
+        const live = await liveRes.json();
+
+        const pItems = pend.submissions || [];
+        document.getElementById('pending-count').textContent = pItems.length;
+        document.getElementById('live-count').textContent = (live.count || 0) + ' rows';
+
+        const pEl = document.getElementById('pending-list');
+        if (!pItems.length) {
+          pEl.innerHTML = '<div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-5 text-center text-xs text-slate-400">All caught up — no pending partner submissions right now.</div>';
+        } else {
+          pEl.innerHTML = pItems.map(item => `
+            <article class="rounded-2xl bg-slate-900 border border-amber-400/40 p-4 space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-extrabold text-white">${esc(item.store_name)}</h3>
+                  <p class="text-[11px] text-slate-400">${esc(item.store_id)} · ${item.row_count} rows · ${esc(item.submitted_at)}</p>
+                  ${item.submitted_by ? `<p class="text-[11px] text-slate-500">From: ${esc(item.submitted_by)}</p>` : ''}
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 uppercase">Pending</span>
+              </div>
+
+              <div class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/70">
+                <table class="w-full text-[11px] text-left">
+                  <thead class="text-slate-400 border-b border-slate-800">
+                    <tr>
+                      <th class="px-2.5 py-1.5">Card</th>
+                      <th class="px-2.5 py-1.5">Set</th>
+                      <th class="px-2.5 py-1.5">Game</th>
+                      <th class="px-2.5 py-1.5">Cash</th>
+                      <th class="px-2.5 py-1.5">Credit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(item.sample_rows || []).map(r => `
+                      <tr class="border-b border-slate-900">
+                        <td class="px-2.5 py-1.5 font-semibold text-white">${esc(r.card_name || r.name || '')}</td>
+                        <td class="px-2.5 py-1.5 text-slate-300">${esc(r.set_code || r.set || '')}</td>
+                        <td class="px-2.5 py-1.5 text-slate-300">${esc(r.game || '')}</td>
+                        <td class="px-2.5 py-1.5 text-emerald-300 font-bold">A$${Number(r.cash_aud || r.cash || 0).toFixed(2)}</td>
+                        <td class="px-2.5 py-1.5 text-cyan-300 font-bold">A$${Number(r.credit_aud || r.credit || 0).toFixed(2)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button data-id="${item.id}" data-action="approve" class="review-btn py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+                  ✓ Approve &amp; Publish
+                </button>
+                <button data-id="${item.id}" data-action="reject" class="review-btn py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-300 text-xs font-extrabold transition">
+                  ✕ Reject
+                </button>
+              </div>
+            </article>
+          `).join('');
+
+          pEl.querySelectorAll('.review-btn').forEach(btn => {
+            btn.addEventListener('click', () => handleReview(Number(btn.dataset.id), btn.dataset.action));
+          });
+        }
+
+        const hist = (all.submissions || []).filter(s => s.status !== 'pending').slice(0, 12);
+        const hEl = document.getElementById('history-list');
+        hEl.innerHTML = hist.length
+          ? hist.map(h => `
+              <div class="rounded-xl bg-slate-900/70 border border-slate-800 px-3.5 py-2 flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-bold text-white">${esc(h.store_name)}</span>
+                  <span class="text-slate-400"> · ${h.row_count} rows · ${esc(h.reviewed_at || h.submitted_at)}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${h.status === 'approved' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/15 text-rose-300 border border-rose-500/40'}">${esc(h.status)}</span>
+              </div>
+            `).join('')
+          : '<div class="text-xs text-slate-500 py-2">No reviewed submissions yet.</div>';
+      } catch (err) {
+        showToast('Could not load queue: ' + err.message, false);
+      }
+    }
+
+    async function handleReview(id, action) {
+      const headers = { 'Content-Type': 'application/json' };
+      const tok = tokenInput.value.trim();
+      if (tok) headers['X-Admin-Token'] = tok;
+      try {
+        const res = await fetch('/api/partners/review', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ id, action })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Action failed', false);
+          return;
+        }
+        showToast(action === 'approve'
+          ? `Published ${data.published_rows} rows for ${data.store_name}!`
+          : `Rejected submission #${id}.`, true);
+        loadAll();
+      } catch (err) {
+        showToast('Error: ' + err.message, false);
+      }
+    }
+
+    document.getElementById('save-token-btn').addEventListener('click', () => {
+      try { localStorage.setItem('buylist_admin_token', tokenInput.value.trim()); } catch (e) {}
+      loadAll();
+      loadKeys();
+      showToast('Token saved & queue refreshed.', true);
+    });
+
+
+    async function loadKeys() {
+      const kEl = document.getElementById('keys-list');
+      const headers = {};
+      if (tokenInput.value.trim()) headers['X-Admin-Token'] = tokenInput.value.trim();
+      try {
+        const res = await fetch('/api/admin/partner-keys', { headers });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          document.getElementById('keys-count').textContent = 'Locked';
+          kEl.innerHTML = `<div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4 text-center text-xs text-amber-300">Enter your Admin Token above and tap Save &amp; Refresh to manage shop keys.</div>`;
+          return;
+        }
+        const keys = data.keys || [];
+        document.getElementById('keys-count').textContent = keys.filter(k => k.active).length + ' active';
+        if (!keys.length) {
+          kEl.innerHTML = '<div class="rounded-2xl bg-slate-900/60 border border-slate-800 p-4 text-center text-xs text-slate-400">No per-shop keys issued yet.</div>';
+          return;
+        }
+        kEl.innerHTML = keys.map(k => `
+          <div class="rounded-xl bg-slate-900/60 border border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${esc(k.store_name)} <span class="text-slate-500 font-normal">(${esc(k.store_id)})</span></div>
+              <div class="text-[11px] text-slate-400 font-mono">${esc(k.key_prefix)} · ${k.last_used_at ? 'Used ' + esc(k.last_used_at) : 'Never used'}</div>
+            </div>
+            ${k.active
+              ? `<button onclick="revokeShopKey(${k.id})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-[11px] font-bold text-rose-300">Revoke</button>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">Revoked</span>`
+            }
+          </div>
+        `).join('');
+      } catch (err) {
+        kEl.innerHTML = `<div class="text-xs text-rose-400">Error loading keys: ${esc(err.message)}</div>`;
+      }
+    }
+
+    async function revokeShopKey(id) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (tokenInput.value.trim()) headers['X-Admin-Token'] = tokenInput.value.trim();
+      const res = await fetch('/api/admin/partner-keys/revoke', { method: 'POST', headers, body: JSON.stringify({ id }) });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { showToast(data.error || 'Revoke failed', false); return; }
+      showToast('Key revoked immediately.', true);
+      loadKeys();
+    }
+
+    document.getElementById('issue-key-btn').addEventListener('click', async () => {
+      const store_id = document.getElementById('key-store-id').value.trim();
+      const store_name = document.getElementById('key-store-name').value.trim();
+      if (!store_id || !store_name) { showToast('Enter both store_id and Store Name.', false); return; }
+      const headers = { 'Content-Type': 'application/json' };
+      if (tokenInput.value.trim()) headers['X-Admin-Token'] = tokenInput.value.trim();
+      const res = await fetch('/api/admin/partner-keys/issue', { method: 'POST', headers, body: JSON.stringify({ store_id, store_name }) });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { showToast(data.error || 'Could not issue key', false); return; }
+      document.getElementById('issued-key-val').textContent = data.key;
+      document.getElementById('issued-key-box').classList.remove('hidden');
+      document.getElementById('key-store-id').value = '';
+      document.getElementById('key-store-name').value = '';
+      showToast(`Issued key for ${data.store_name}!`, true);
+      loadKeys();
+    });
+
+    document.getElementById('copy-key-btn').addEventListener('click', () => {
+      const v = document.getElementById('issued-key-val').textContent;
+      navigator.clipboard?.writeText(v).then(() => showToast('Key copied to clipboard.', true)).catch(() => {});
+    });
+
+    loadKeys();
+    loadAll();
+  </script>
+</body>
+</html>
