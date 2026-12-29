@@ -58,6 +58,21 @@
   #vs-snap-btn {
     box-shadow: 0 0 0 3px rgba(229, 184, 66, 0.35), 0 4px 16px rgba(0, 0, 0, 0.6) !important;
   }
+
+  /* Clean full-width shop tiles with room for name & logo */
+  #au-nearby-list > * {
+    padding: 14px 16px !important;
+    min-height: 76px !important;
+    border: 1px solid rgba(229, 184, 66, 0.45) !important;
+    background: #0e1013 !important;
+    border-radius: 12px !important;
+  }
+  /* Hide Matches KPI summary & search when on other tabs */
+  body.hide-matches-hero #search-input,
+  body.hide-matches-hero #condition-filter {
+    display: none !important;
+  }
+
 </style>
   <meta name="theme-color" content="#090e1a" />
   <meta name="description" content="Scan raw TCG singles in Australia, track your 5-game Vault in AUD, and compare local card shops Australia-wide." />
@@ -537,7 +552,7 @@
           <span id="au-loc-status" class="text-[11px] text-emerald-300 font-semibold">Showing nearest to Gold Coast</span>
         </div>
 
-        <div id="au-nearby-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
+        <div id="au-nearby-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
 
         <details class="pt-1">
           <summary class="text-[11px] font-bold text-sky-400 hover:text-sky-300 cursor-pointer">+ Missing your local shop? Request it or connect a store buylist feed</summary>
@@ -5901,6 +5916,26 @@ window.BuyListRadarScanOpt = {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+
+
+<script>
+(function() {
+  function syncPageView(tab) {
+    const isMatches = (tab === "matches" || !tab);
+    document.body.classList.toggle("hide-matches-hero", !isMatches);
+    // Hide the KPI grid wrapper when not on Matches
+    const kpiGrid = document.querySelector("main > div.grid");
+    if (kpiGrid) kpiGrid.style.display = isMatches ? "" : "none";
+    const searchCard = document.getElementById("search-input")?.closest("div.rounded-2xl, div.rounded-xl, section, div.border");
+    if (searchCard) searchCard.style.display = isMatches ? "" : "none";
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-tab]");
+    if (btn) setTimeout(() => syncPageView(btn.getAttribute("data-tab")), 20);
+  });
 })();
 </script>
 
