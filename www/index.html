@@ -42,7 +42,23 @@
     @media (max-width: 767px) {
       .desktop-nav { display: none !important; }
     }
-  </style>
+  
+  /* Matching Gold Tile Trim */
+  #vs-picker-grid > *, #db-results > *, #au-nearby-list > * {
+    border: 1px solid rgba(229, 184, 66, 0.45) !important;
+    background: #0e1013 !important;
+    border-radius: 10px !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  #vs-picker-grid > *:hover, #db-results > *:hover, #au-nearby-list > *:hover {
+    border-color: #e5b842 !important;
+    box-shadow: 0 0 0 1px rgba(229, 184, 66, 0.35) !important;
+  }
+  /* Keep shutter button sharp & centered over live viewfinder */
+  #vs-snap-btn {
+    box-shadow: 0 0 0 3px rgba(229, 184, 66, 0.35), 0 4px 16px rgba(0, 0, 0, 0.6) !important;
+  }
+</style>
   <meta name="theme-color" content="#090e1a" />
   <meta name="description" content="Scan raw TCG singles in Australia, track your 5-game Vault in AUD, and compare local card shops Australia-wide." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -196,29 +212,6 @@
 
   <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 pt-4 pb-24 md:pb-10">
-
-    <!-- Honest Preview Banner -->
-    <div id="preview-banner" class="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 text-xs text-amber-200 min-w-0">
-        <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
-        <p class="leading-snug">
-          <strong class="text-amber-300">App Store Prototype:</strong> Shop addresses, hours &amp; Mana Market bulk rates are verified Gold Coast data. Single-card live offers shown below are sample preview data until connected to a cloud midnight-sync backend or your own CSV export.
-        </p>
-      </div>
-      <button id="dismiss-banner-btn" class="text-amber-300/70 hover:text-amber-200 p-1 shrink-0 cursor-pointer" aria-label="Dismiss notice">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-    </div>
-
-    <!-- TAB 1: MATCHES -->
-    <section id="view-matches" class="tab-view space-y-4">
-      <!-- KPI Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="glass-card rounded-2xl p-3.5">
-          <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Liquidation Value</div>
-          <div id="kpi-total-val" class="mt-1 text-2xl font-extrabold text-white tabular-nums">$0.00</div>
-          <div id="kpi-total-sub" class="text-[11px] text-emerald-400 font-medium mt-0.5">Best local offer per card</div>
-        </div>
         <div class="glass-card rounded-2xl p-3.5">
           <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Active Hits</div>
           <div id="kpi-active-hits" class="mt-1 text-2xl font-extrabold text-white tabular-nums">0</div>
@@ -321,7 +314,7 @@
       <div class="glass-card rounded-2xl p-3.5 space-y-3">
         <form id="db-search-form" class="flex flex-col sm:flex-row gap-2.5">
           <select id="db-game" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:border-emerald-500">
-            <option value="Pokémon">Pokémon (pokemontcg.io)</option>
+            <option value="Pokémon">Pokémon (PriceCharting)</option>
             <option value="MTG">Magic: The Gathering (Scryfall)</option>
             <option value="Yu-Gi-Oh!">Yu-Gi-Oh! (YGOPRODeck)</option>
             <option value="One Piece">One Piece (OPTCG API)</option>
@@ -347,7 +340,7 @@
       </div>
 
       <div id="db-status" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium border"></div>
-      <div id="db-results" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+      <div id="db-results" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
         <div class="col-span-full glass-card rounded-2xl p-8 text-center text-xs text-slate-400">
           Pick a game and search any card above to pull live artwork, set codes, and rarities directly from the official public card databases.
         </div>
@@ -474,7 +467,7 @@
               </button>
             </div>
           </div>
-          <div id="vs-picker-grid" class="flex-1 overflow-y-auto p-3 grid grid-cols-2 sm:grid-cols-3 gap-2.5 content-start"></div>
+          <div id="vs-picker-grid" class="flex-1 overflow-y-auto p-2 grid grid-cols-3 sm:grid-cols-4 gap-1.5 content-start"></div>
         </div>
 
         <!-- Slide-up List of Scanned Cards (when tapping bottom-right pill) -->
@@ -544,7 +537,7 @@
           <span id="au-loc-status" class="text-[11px] text-emerald-300 font-semibold">Showing nearest to Gold Coast</span>
         </div>
 
-        <div id="au-nearby-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        <div id="au-nearby-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
 
         <details class="pt-1">
           <summary class="text-[11px] font-bold text-sky-400 hover:text-sky-300 cursor-pointer">+ Missing your local shop? Request it or connect a store buylist feed</summary>
@@ -2623,7 +2616,7 @@
           const r = await fetch(`https://api.scryfall.com/cards/search?q=${encodeURIComponent(q || code)}&unique=prints`);
           if (r.ok) {
             const d = await r.json();
-            candidates = (d.data || []).slice(0, 8).map(c => ({
+            candidates = (d.data || []).slice(0, 10).map(c => ({
               name: c.name,
               setCode: `${(c.set || '').toUpperCase()} ${c.collector_number || ''}`.trim(),
               variant: c.rarity || 'Raw',
@@ -2634,7 +2627,7 @@
           const r = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(q || code)}&num=6&offset=0`);
           if (r.ok) {
             const d = await r.json();
-            candidates = (d.data || []).slice(0, 6).map(c => ({
+            candidates = (d.data || []).slice(0, 10).map(c => ({
               name: c.name,
               setCode: (c.card_sets && c.card_sets[0] && c.card_sets[0].set_code) || String(c.id || ''),
               variant: (c.card_sets && c.card_sets[0] && c.card_sets[0].set_rarity) || 'Raw',
@@ -2642,10 +2635,10 @@
             }));
           }
         } else if (item.game === 'Pokémon') {
-          const r = await fetch(`https://api.pokemontcg.io/v2/cards?q=name:${encodeURIComponent(q)}*&pageSize=8`);
+          const r = await fetch(`https://api.pokemontcg.io/v2/cards?q=name:${encodeURIComponent(q)}*&pageSize=12`);
           if (r.ok) {
             const d = await r.json();
-            candidates = (d.data || []).slice(0, 8).map(c => ({
+            candidates = (d.data || []).slice(0, 10).map(c => ({
               name: c.name,
               setCode: `${(c.set && c.set.id ? c.set.id.toUpperCase() : '')} ${c.number || ''}${c.set && c.set.printedTotal ? '/' + c.set.printedTotal : ''}`.trim(),
               variant: c.rarity || 'Raw',
@@ -2656,7 +2649,7 @@
           const d = await vsFetchJson(`https://optcgapi.com/api/sets/filtered/?card_name=${encodeURIComponent(q)}`, 4500);
           if (d) {
             const arr = Array.isArray(d) ? d : (d.data || []);
-            candidates = arr.slice(0, 8).map(c => ({
+            candidates = arr.slice(0, 10).map(c => ({
               name: c.card_name || c.name || q,
               setCode: c.card_set_id || '',
               variant: c.rarity || 'Raw',
@@ -2667,7 +2660,7 @@
           const d = await vsFetchJson(`https://api.swu-db.com/cards/search?q=${encodeURIComponent(q)}`, 4500);
           if (d) {
             const arr = Array.isArray(d) ? d : (d.data || []);
-            candidates = arr.slice(0, 8).map(c => ({
+            candidates = arr.slice(0, 10).map(c => ({
               name: c.Name + (c.Subtitle ? ` — ${c.Subtitle}` : ''),
               setCode: `${c.Set || ''} ${c.Number || ''}`.trim(),
               variant: c.Rarity || 'Raw',
@@ -3677,7 +3670,7 @@
           strip.innerHTML = '';
         } else {
           strip.classList.remove('hidden');
-          strip.innerHTML = VS.scanned.slice(0, 8).map(c => `
+          strip.innerHTML = VS.scanned.slice(0, 10).map(c => `
             <div class="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-900 border border-emerald-500/40">
               ${c.img ? `<img src="${esc(c.img)}" alt="" class="w-6 h-8 rounded object-cover bg-slate-950" />` : ''}
               <div class="max-w-[115px]">
