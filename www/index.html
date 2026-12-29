@@ -417,6 +417,37 @@ video, canvas {
   }
 </style>
 
+
+<style id="radar-overlay-fix">
+  /* Never let the reticle or scanner stage float over Matches / Vault / Card DB / AU Shops */
+  #pc-reticle {
+    display: none !important;
+    box-shadow: none !important;
+  }
+  /* Only show reticle when #vs-stage is visible (i.e. inside the active Scan tab) */
+  #vs-stage:not(.hidden) #pc-reticle {
+    display: block !important;
+    position: absolute !important;
+    top: 44% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(68vw, 270px) !important;
+    aspect-ratio: 2.5 / 3.5 !important;
+    pointer-events: none !important;
+    z-index: 15 !important;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42) !important;
+  }
+  /* Stop the floating 5-Min Auctions pill from overlapping the HUD & bottom bar */
+  button:has(> *:contains("5-Min")), [class*="auction-fab"], [id*="auction-fab"] {
+    position: static !important;
+  }
+  /* Keep Pro HUD buttons strictly above the Ready to Scan card */
+  #vs-pro-hud {
+    z-index: 40 !important;
+    right: 10px !important;
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -644,6 +675,8 @@ video, canvas {
 
       <!-- Full-Screen Edge-to-Edge Camera Viewfinder -->
       <div id="vs-stage" class="absolute inset-0 w-full h-full bg-black overflow-hidden flex items-center justify-center">
+<div id="pc-reticle"><span class="pc-c1"></span><span class="pc-c2"></span></div>
+
         <video id="vs-video" autoplay playsinline muted class="absolute inset-0 w-full h-full object-cover hidden"></video>
         <canvas id="vs-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
 
@@ -6298,5 +6331,4 @@ window.BuyListRadarScanOpt = {
 })();
 </script>
 
-<div id="pc-reticle"><span class="pc-c1"></span><span class="pc-c2"></span></div>
 </body></html>
