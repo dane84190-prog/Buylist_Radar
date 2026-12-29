@@ -1,54 +1,35 @@
-html, body { background: #000 !important; color: #f8fafc !important; }
-#vs-stage { background: #000 !important; touch-action: manipulation; }
-#vs-video, #scan-video {
-  width: 100% !important; height: 100% !important; object-fit: cover !important;
-  border-radius: 0 !important; filter: none !important;
+html, body, #view-scanner, #vs-stage {
+  background: #000 !important; border: 0 !important; border-radius: 0 !important;
+}
+#vs-video {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; border-radius: 0 !important; filter: none !important;
+}
+#pc-reticle, #vs-crop-preview, #vs-fp-hud { display: none !important; }
+#vs-canvas { opacity: 0 !important; pointer-events: none !important; }
+#vs-mode-bar {
+  position: fixed !important; top: 60px !important; bottom: auto !important;
+  left: 50% !important; transform: translateX(-50%) scale(0.86) !important;
+  background: rgba(10,10,12,0.75) !important; border: 1px solid rgba(255,255,255,0.14) !important;
+  z-index: 30 !important; margin: 0 !important;
 }
 #vs-state-pill {
-  top: 68px !important; background: rgba(8,8,10,0.88) !important;
-  border: 1px solid rgba(255,255,255,0.14) !important;
-  font-size: 11px !important; padding: 5px 12px !important; z-index: 28 !important;
+  top: auto !important; bottom: 86px !important; left: 50% !important;
+  transform: translateX(-50%) !important; z-index: 28 !important;
+  background: rgba(8,8,10,0.78) !important; border: 1px solid rgba(255,255,255,0.12) !important;
+  font-size: 11px !important; padding: 4px 12px !important;
 }
-#pc-reticle { display: none !important; }
-#vs-stage:not(.hidden) #pc-reticle {
-  display: block !important; position: absolute !important;
-  top: 46% !important; left: 50% !important; transform: translate(-50%, -50%) !important;
-  width: min(72vw, 285px) !important; aspect-ratio: 2.5 / 3.5 !important;
-  pointer-events: none !important; z-index: 15 !important;
-  background: transparent !important; border-radius: 10px !important;
-  box-shadow: 0 0 0 9999px rgba(0,0,0,0.55) !important;
-}
-#pc-reticle::before, #pc-reticle::after, #pc-reticle .pc-c1, #pc-reticle .pc-c2 {
-  content: ""; position: absolute; width: 24px; height: 24px;
-  border-color: #fff; border-style: solid; pointer-events: none;
-}
-#pc-reticle::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-top-left-radius: 10px; }
-#pc-reticle::after  { top: -2px; right: -2px; border-width: 3px 3px 0 0; border-top-right-radius: 10px; }
-#pc-reticle .pc-c1  { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; border-bottom-left-radius: 10px; }
-#pc-reticle .pc-c2  { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-bottom-right-radius: 10px; }
 #vs-permission-box {
-  position: absolute !important; inset: auto 12px 20px 12px !important;
-  top: auto !important; transform: none !important; max-width: none !important; width: auto !important;
-  background: rgba(10,10,12,0.92) !important; border: 1px solid rgba(255,255,255,0.14) !important;
-  border-radius: 14px !important; padding: 10px 12px !important;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8) !important; z-index: 35 !important;
+  position: absolute !important; inset: auto 12px 14px 12px !important; top: auto !important;
+  transform: none !important; max-width: none !important; width: auto !important;
+  background: rgba(10,10,12,0.95) !important; border: 1px solid rgba(255,255,255,0.14) !important;
+  border-radius: 14px !important; padding: 10px 12px !important; z-index: 35 !important;
 }
-#vs-permission-box h2, #vs-permission-box h3, #vs-permission-box p { display: none !important; }
-#vs-permission-box button {
-  margin: 4px 0 !important; padding: 10px 14px !important;
-  border-radius: 10px !important; font-size: 13px !important; font-weight: 700 !important;
-}
-#vs-pro-hud { right: 12px !important; top: 46% !important; z-index: 32 !important; }
+#vs-permission-box > .text-base, #vs-permission-box p { display: none !important; }
+#vs-pro-hud { right: 8px !important; top: 48% !important; gap: 8px !important; z-index: 32 !important; }
 #vs-pro-hud button {
-  width: 40px !important; height: 40px !important;
-  background: rgba(10,10,12,0.85) !important; border: 1px solid rgba(255,255,255,0.2) !important;
-  color: #fff !important; font-size: 11px !important;
-}
-#matchGrid, .match-grid, .matches-grid, .card-grid, [id*="matchList"] {
-  display: grid !important; grid-template-columns: repeat(4, minmax(0,1fr)) !important;
-  gap: 6px !important; padding: 8px !important; background: #050607 !important;
-}
-#matchGrid img, .match-grid img, .matches-grid img, .card-grid img, [id*="matchList"] img {
-  width: 100% !important; height: 76px !important; object-fit: contain !important;
-  background: #0a0a0c !important; border-radius: 6px !important;
+  width: 36px !important; height: 36px !important; font-size: 10px !important;
+  background: rgba(10,10,12,0.72) !important; border: 1px solid rgba(255,255,255,0.22) !important;
+  color: #fff !important;
 }

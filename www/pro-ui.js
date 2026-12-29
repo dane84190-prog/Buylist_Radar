@@ -1,14 +1,12 @@
 (function () {
-  function strip() {
-    document.querySelectorAll('div,span,p').forEach(el => {
-      if (!el.children.length && /ALIGN CARD NAME HERE/i.test(el.textContent || '')) {
-        const box = el.closest('[class*="border-dashed"]');
-        if (box && box.id !== 'vs-stage') box.style.setProperty('display', 'none', 'important');
+  function clean() {
+    document.querySelectorAll('#vs-stage [class*="border-dashed"], #vs-stage [style*="dashed"]').forEach(el => {
+      el.style.setProperty('display', 'none', 'important');
+    });
+    document.querySelectorAll('#vs-stage div, #vs-stage span, #vs-stage p').forEach(el => {
+      if (!el.children.length && /ALIGN CARD|Ready to Scan/i.test(el.textContent || '')) {
         el.style.setProperty('display', 'none', 'important');
       }
-    });
-    document.querySelectorAll('#vs-stage [class*="border-dashed"]').forEach(el => {
-      el.style.setProperty('display', 'none', 'important');
     });
     const pills = [...document.querySelectorAll('button,a')].filter(el =>
       /5-Min\s*Auctions/i.test(el.textContent || '') && !el.dataset.navTab
@@ -31,7 +29,8 @@
       }
     }
   }
-  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', strip) : strip();
-  setTimeout(strip, 400);
-  setTimeout(strip, 1200);
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', clean) : clean();
+  document.addEventListener('click', () => setTimeout(clean, 150));
+  setTimeout(clean, 400);
+  setTimeout(clean, 1200);
 })();
