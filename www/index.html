@@ -156,11 +156,71 @@
   }
 
   /* 3. Clutter-Free Scanner Viewfinder */
-  video, canvas {
-    border-radius: 14px !important;
+  /* Pro Full-Bleed Sharp Camera Viewfinder */
+video, canvas {
+    border-radius: 0 !important;
     object-fit: cover !important;
-    filter: contrast(1.08) brightness(1.03) !important;
-  }
+    filter: none !important;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+#vs-stage {
+    background: #000 !important;
+    touch-action: manipulation;
+}
+#vs-video {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    filter: none !important;
+}
+#vs-pro-hud {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+#vs-pro-hud button {
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background: rgba(10, 12, 16, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 800;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+#vs-pro-hud button.active {
+    background: rgba(56, 189, 248, 0.28);
+    border-color: #38bdf8;
+    color: #fff;
+}
+#vs-focus-ring {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    border: 2px solid #38bdf8;
+    border-radius: 10px;
+    pointer-events: none;
+    z-index: 25;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.25);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+#vs-focus-ring.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
   .scan-frame, .reticle, .viewfinder, [class*="scan-box"], [class*="reticle"] {
     background: transparent !important;
     box-shadow: none !important;
@@ -6009,5 +6069,124 @@ window.BuyListRadarScanOpt = {
 })();
 </script>
 
+
+
+<script id="radar-pro-cam-engine">
+(function() {
+  const ZOOM_STEPS = [1, 1.5, 2, 3];
+  let zoomIdx = 0;
+  let torchOn = false;
+
+  async function applyProConstraints(track, extras = {}) {
+    if (!track || !track.getCapabilities || !track.applyConstraints) return;
+    try {
+      const caps = track.getCapabilities();
+      const adv = {};
+      if (caps.focusMode && caps.focusMode.includes('continuous')) adv.focusMode = 'continuous';
+      if (caps.exposureMode && caps.exposureMode.includes('continuous')) adv.exposureMode = 'continuous';
+      if (caps.whiteBalanceMode && caps.whiteBalanceMode.includes('continuous')) adv.whiteBalanceMode = 'continuous';
+      if (extras.zoom !== undefined && caps.zoom) {
+        adv.zoom = Math.max(caps.zoom.min, Math.min(caps.zoom.max, extras.zoom));
+      }
+      if (extras.torch !== undefined && caps.torch) {
+        adv.torch = !!extras.torch;
+      }
+      if (Object.keys(adv).length) {
+        await track.applyConstraints({ advanced: [adv] });
+      }
+    } catch (e) { /* device doesn't expose advanced cap */ }
+  }
+
+  function getActiveTrack() {
+    const v = document.getElementById('vs-video') || document.getElementById('scan-video');
+    const s = v && v.srcObject;
+    return s && s.getVideoTracks ? s.getVideoTracks()[0] : null;
+  }
+
+  function injectHud() {
+    const stage = document.getElementById('vs-stage');
+    if (!stage || document.getElementById('vs-pro-hud')) return;
+
+    const ring = document.createElement('div');
+    ring.id = 'vs-focus-ring';
+    stage.appendChild(ring);
+
+    const hud = document.createElement('div');
+    hud.id = 'vs-pro-hud';
+
+    const torchBtn = document.createElement('button');
+    torchBtn.type = 'button';
+    torchBtn.textContent = 'LED';
+    torchBtn.title = 'Toggle Flash/Torch';
+    torchBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const track = getActiveTrack();
+      if (!track) return;
+      torchOn = !torchOn;
+      await applyProConstraints(track, { torch: torchOn });
+      torchBtn.classList.toggle('active', torchOn);
+    });
+
+    const zoomBtn = document.createElement('button');
+    zoomBtn.type = 'button';
+    zoomBtn.textContent = '1x';
+    zoomBtn.title = 'Cycle Zoom';
+    zoomBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const track = getActiveTrack();
+      if (!track) return;
+      zoomIdx = (zoomIdx + 1) % ZOOM_STEPS.length;
+      const z = ZOOM_STEPS[zoomIdx];
+      zoomBtn.textContent = z + 'x';
+      zoomBtn.classList.toggle('active', z > 1);
+      await applyProConstraints(track, { zoom: z });
+    });
+
+    const afBtn = document.createElement('button');
+    afBtn.type = 'button';
+    afBtn.textContent = 'AF';
+    afBtn.title = 'Force Autofocus';
+    afBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const track = getActiveTrack();
+      if (track) await applyProConstraints(track);
+    });
+
+    hud.appendChild(torchBtn);
+    hud.appendChild(zoomBtn);
+    hud.appendChild(afBtn);
+    stage.appendChild(hud);
+
+    stage.addEventListener('click', async (e) => {
+      if (e.target.closest('#vs-pro-hud')) return;
+      const rect = stage.getBoundingClientRect();
+      ring.style.left = (e.clientX - rect.left) + 'px';
+      ring.style.top = (e.clientY - rect.top) + 'px';
+      ring.classList.remove('show');
+      void ring.offsetWidth;
+      ring.classList.add('show');
+      setTimeout(() => ring.classList.remove('show'), 650);
+      const track = getActiveTrack();
+      if (track) await applyProConstraints(track);
+    });
+  }
+
+  const origPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function() {
+    if (this.tagName === 'VIDEO') {
+      injectHud();
+      const t = getActiveTrack();
+      if (t) setTimeout(() => applyProConstraints(t), 250);
+    }
+    return origPlay.apply(this, arguments);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectHud);
+  } else {
+    injectHud();
+  }
+})();
+</script>
 
 </body></html>
