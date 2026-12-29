@@ -33,3 +33,10 @@ html, body, #view-scanner, #vs-stage {
   background: rgba(10,10,12,0.72) !important; border: 1px solid rgba(255,255,255,0.22) !important;
   color: #fff !important;
 }
+/* Slightly larger 2-column shop tiles */
+#au-nearby-list { gap: 10px !important; }
+#au-nearby-list > *, #shops-grid article {
+  min-height: 152px !important;
+  padding: 14px 14px !important;
+  gap: 10px !important;
+}
