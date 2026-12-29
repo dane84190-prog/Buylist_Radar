@@ -5489,7 +5489,7 @@
         v.setAttribute('autoplay', '');
         v.muted = true;
         v.srcObject = VS.stream;
-        vsApplyZoom((VS.zoomLevel === undefined || VS.zoomLevel === null) ? 0.5 : VS.zoomLevel);
+        vsApplyZoom((VS.zoomLevel === undefined || VS.zoomLevel === null) ? 1 : VS.zoomLevel);
         v.classList.remove('hidden');
         if (box) box.classList.add('hidden');
         await v.play();
@@ -5562,7 +5562,7 @@
       const zoomBtn = document.getElementById('vs-zoom-btn');
       if (zoomBtn) zoomBtn.addEventListener('click', () => {
         const steps = [0.5, 1, 1.5, 2, 3];
-        const cur = (VS.zoomLevel === undefined || VS.zoomLevel === null) ? 0.5 : VS.zoomLevel;
+        const cur = (VS.zoomLevel === undefined || VS.zoomLevel === null) ? 1 : VS.zoomLevel;
         const idx = steps.findIndex(s => Math.abs(s - cur) < 0.05);
         const next = steps[(idx + 1) % steps.length];
         vsApplyZoom(next);
