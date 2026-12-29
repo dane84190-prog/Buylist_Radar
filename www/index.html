@@ -119,7 +119,7 @@
     flex-direction: column !important;
     justify-content: space-between !important;
     gap: 8px !important;
-    min-height: 98px !important;
+    min-height: 0 !important;
     cursor: pointer !important;
     transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease !important;
   }
@@ -192,13 +192,14 @@
   }
   /* 2. Taller 2-column square shop tiles (like video_1 & video_3) */
   #au-nearby-list {
+  padding-bottom: 84px !important;
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 12px !important;
   }
   #au-nearby-list > * {
-    min-height: 148px !important;
-    padding: 14px !important;
+    min-height: 0 !important;
+    padding: 10px 12px !important;
     border-radius: 16px !important;
     background: linear-gradient(160deg, #111618 0%, #0a0d0f 100%) !important;
     border: 1px solid rgba(255, 255, 255, 0.09) !important;
