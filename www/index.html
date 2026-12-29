@@ -449,25 +449,25 @@
         </select>
 
         <div class="flex items-center gap-1.5">
-          <button type="button" id="vs-train-ai-btn" class="px-2.5 py-1.5 rounded-full bg-purple-950/90 hover:bg-purple-900 border border-purple-400/60 text-[11px] font-bold text-purple-200 cursor-pointer" title="Train on-device neural AI on cards for this game">
+          <button type="button" id="vs-train-ai-btn" class="hidden px-2.5 py-1.5 rounded-full bg-purple-950/90 hover:bg-purple-900 border border-purple-400/60 text-[11px] font-bold text-purple-200 cursor-pointer" title="Train on-device neural AI on cards for this game">
             AI+
           </button>
-          <button type="button" id="vs-zoom-btn" class="px-2.5 py-1.5 rounded-full bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/60 text-[11px] font-bold text-emerald-300 cursor-pointer whitespace-nowrap" title="Distance FOV / zoom amplifier (WIDE / 1x / 1.5x / 2x / 3x)">
+          <button type="button" id="vs-zoom-btn" class="hidden px-2.5 py-1.5 rounded-full bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/60 text-[11px] font-bold text-emerald-300 cursor-pointer whitespace-nowrap" title="Distance FOV / zoom amplifier (WIDE / 1x / 1.5x / 2x / 3x)">
             WIDE
           </button>
-          <button type="button" id="vs-lens-btn" class="px-2.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-sky-500/50 text-[11px] font-bold text-sky-300 cursor-pointer" title="Switch camera lens (Wide / Ultra-Wide 0.5x)">
+          <button type="button" id="vs-lens-btn" class="hidden px-2.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-sky-500/50 text-[11px] font-bold text-sky-300 cursor-pointer" title="Switch camera lens (Wide / Ultra-Wide 0.5x)">
             0.5×
           </button>
           <button type="button" id="vs-find-btn" class="px-2 py-1.5 rounded-full bg-sky-950/90 hover:bg-sky-900 border border-sky-400/60 text-[11px] font-bold text-sky-200 cursor-pointer" title="Search database / open Top-5 Visual Picker">
             Find
           </button>
-          <button type="button" id="vs-voice-btn" class="px-2 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 cursor-pointer" title="Hands-free Aussie voice callout of card name & AUD value">
+          <button type="button" id="vs-voice-btn" class="hidden px-2 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300 cursor-pointer" title="Hands-free Aussie voice callout of card name & AUD value">
             Voice
           </button>
-          <button type="button" id="vs-sound-test-btn" class="px-2.5 py-1.5 rounded-full bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/50 text-[11px] font-bold text-emerald-300 cursor-pointer" title="Test the $0-$5, $5-$20, $20-$50 and $50+ beep tones">
+          <button type="button" id="vs-sound-test-btn" class="hidden px-2.5 py-1.5 rounded-full bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/50 text-[11px] font-bold text-emerald-300 cursor-pointer" title="Test the $0-$5, $5-$20, $20-$50 and $50+ beep tones">
             &#128266; Test
           </button>
-          <button type="button" id="vs-torch-btn" class="px-2.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-amber-300 cursor-pointer">
+          <button type="button" id="vs-torch-btn" class="hidden px-2.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-amber-300 cursor-pointer">
             Flash
           </button>
         </div>
@@ -486,7 +486,7 @@
 
         <!-- Subtle green flash when a card is identified -->
         <!-- Secret Sauce Engine HUD Pill -->
-        <div id="vs-fp-hud" class="absolute top-24 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/75 border border-slate-700/80 text-[10px] font-bold text-slate-300 backdrop-blur-sm whitespace-nowrap">
+        <div id="vs-fp-hud" class="hidden absolute top-24 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/75 border border-slate-700/80 text-[10px] font-bold text-slate-300 backdrop-blur-sm whitespace-nowrap">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           <span id="vs-fp-hud-text">Apex Pro v10 · Picker + Swipe Delete</span>
         </div>
@@ -5503,7 +5503,7 @@
     function openVerticalScanner() {
       if (!VS.rafId) vsDrawOverlay();
       if (!VS.detectTimer) VS.detectTimer = setInterval(vsDetectTick, 180);
-      if (!VS.stream) vsStartCamera();
+      // disabled auto-start: vsStartCamera();
     }
 
     function closeVerticalScanner() {
