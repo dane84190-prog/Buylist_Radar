@@ -6513,5 +6513,54 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<!-- BR_SPLASH_V1 -->
+<style>
+#br-splash{position:fixed;inset:0;z-index:99999;background:#050607;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;transition:opacity .45s ease,visibility .45s ease}
+#br-splash.br-hide{opacity:0;visibility:hidden;pointer-events:none}
+#br-splash::before{content:"";position:absolute;width:120vmax;height:120vmax;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.12) 0%,rgba(16,185,129,.03) 35%,transparent 65%);pointer-events:none}
+.br-ring{position:absolute;border:1px solid rgba(16,185,129,.22);border-radius:50%;pointer-events:none}
+.br-r1{width:54vw;max-width:240px;aspect-ratio:1}
+.br-r2{width:88vw;max-width:400px;aspect-ratio:1}
+.br-r3{width:124vw;max-width:560px;aspect-ratio:1}
+.br-sweep{position:absolute;width:124vw;max-width:560px;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,rgba(16,185,129,.35),transparent 55deg);animation:brSpin 2.4s linear infinite;pointer-events:none}
+@keyframes brSpin{to{transform:rotate(360deg)}}
+.br-brand{position:relative;z-index:2;text-align:center;padding:0 24px}
+.br-kicker{font-size:11px;font-weight:700;letter-spacing:.28em;color:#10b981;text-transform:uppercase;margin-bottom:10px}
+.br-title{font-size:42px;line-height:1;font-weight:900;letter-spacing:-.02em;color:#ffffff;margin:0;text-transform:uppercase}
+.br-title span{color:#e5b842}
+.br-tag{margin:12px auto 0;max-width:280px;font-size:14px;color:#a8b0be;line-height:1.4}
+.br-cta{position:relative;z-index:2;margin-top:34px;padding:14px 36px;border-radius:999px;border:1px solid #10b981;background:#10b981;color:#050607;font-size:14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 0 28px rgba(16,185,129,.45)}
+.br-foot{position:absolute;bottom:28px;font-size:11px;letter-spacing:.16em;color:#5b6270;text-transform:uppercase}
+</style>
+
+<div id="br-splash" role="button" aria-label="Enter Buylist Radar">
+  <div class="br-ring br-r1"></div>
+  <div class="br-ring br-r2"></div>
+  <div class="br-ring br-r3"></div>
+  <div class="br-sweep"></div>
+  <div class="br-brand">
+    <div class="br-kicker">Live Market Scanner</div>
+    <h1 class="br-title">BUYLIST <span>RADAR</span></h1>
+    <p class="br-tag">Scan cards. Compare shop buylists. Lock the highest payout.</p>
+  </div>
+  <button type="button" class="br-cta" id="br-enter-btn">Enter App</button>
+  <div class="br-foot">VaporX Technologies</div>
+</div>
+<script>
+(function(){
+  function hideSplash(){
+    var el=document.getElementById('br-splash');
+    if(!el||el.classList.contains('br-hide'))return;
+    el.classList.add('br-hide');
+    setTimeout(function(){el.style.display='none';},500);
+  }
+  var btn=document.getElementById('br-enter-btn');
+  var box=document.getElementById('br-splash');
+  if(btn)btn.addEventListener('click',hideSplash);
+  if(box)box.addEventListener('click',hideSplash);
+  setTimeout(hideSplash,3600);
+})();
+</script>
+
 </body>
 </html>
