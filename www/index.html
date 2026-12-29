@@ -5190,7 +5190,78 @@ video, canvas {
         let text = '';
 
         if (!match) {
-          // STEP B: Wide Title-Zone crop (0%..30% height + horizontal breathing room)
+    let geminiSkip = false;
+    let scale = 1.6, worker = null;
+    // STEP A0: Gemini Vision card identifier
+    window.__vsGemCoolUntil = window.__vsGemCoolUntil || 0;
+    if (Date.now() >= window.__vsGemCoolUntil) {
+      try {
+        const gvw = sourceEl.videoWidth || sourceEl.naturalWidth || sourceEl.width || 1280;
+        const gvh = sourceEl.videoHeight || sourceEl.naturalHeight || sourceEl.height || 720;
+        const gx = Math.max(0, Math.min(gvw - 1, srcX || 0));
+        const gy = Math.max(0, Math.min(gvh - 1, srcY || 0));
+        const gw = Math.max(1, Math.min(gvw - gx, srcW || gvw));
+        const gh = Math.max(1, Math.min(gvh - gy, srcH || gvh));
+        const px = gw * 0.12, py = gh * 0.12;
+        const fx = Math.max(0, gx - px), fy = Math.max(0, gy - py);
+        const fw = Math.min(gvw - fx, gw + px * 2), fh = Math.min(gvh - fy, gh + py * 2);
+        const gs = Math.min(1, 768 / Math.max(fw, fh));
+        const gc = document.createElement('canvas');
+        gc.width = Math.max(1, Math.round(fw * gs));
+        gc.height = Math.max(1, Math.round(fh * gs));
+        gc.getContext('2d').drawImage(sourceEl, fx, fy, fw, fh, 0, 0, gc.width, gc.height);
+        const imageBase64 = (gc.toDataURL('image/jpeg', 0.78).split(',')[1] || '');
+        if (imageBase64.length > 1000) {
+          window.__vsGemCoolUntil = Date.now() + 4500;
+          vsSetPill('scanning', 'AI Vision reading card...');
+          const apiBase = location.hostname === 'buylist-radar.vercel.app' ? '' : 'https://buylist-radar.vercel.app';
+          const ctrl = new AbortController();
+          const tmr = setTimeout(() => ctrl.abort(), 9000);
+          try {
+            const gr = await fetch(apiBase + '/api/scan-card', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ imageBase64, mimeType: 'image/jpeg', gameHint: game }),
+              signal: ctrl.signal
+            });
+            const gd = await gr.json().catch(() => ({}));
+            if (gr.status === 429) {
+              window.__vsGemCoolUntil = Date.now() + 60000;
+              vsLogDiag('AI 429 rate-limited - OCR fallback');
+            } else if (!gr.ok || !gd.ok) {
+              if (gr.status === 401 || gr.status === 403) window.__vsGemCoolUntil = Date.now() + 30000;
+              vsLogDiag('AI ' + gr.status + ': ' + (gd.error || 'err'));
+            } else if (!gd.isCard || !gd.name) {
+              geminiSkip = true;
+              vsSetPill('hunting', 'Center a card');
+              vsLogDiag('AI: no card');
+            } else {
+              const gLabel = [gd.name, gd.number].filter(Boolean).join(' ').trim();
+              text = gLabel;
+              vsSetPill('scanning', 'AI: ' + gLabel.slice(0, 26));
+              vsLogDiag('AI: ' + gd.game + ' | ' + gd.name + (gd.setCode ? ' | ' + gd.setCode : '') + (gd.number ? ' #' + gd.number : ''));
+              match = await vsMatchCardText(game, gLabel);
+              if (!match && gd.number) match = await vsMatchCardText(game, gd.name);
+              if (!match && gd.game && gd.game !== 'Unknown' && gd.game !== game) {
+                match = await vsMatchCardText(gd.game, gLabel);
+                if (!match && gd.number) match = await vsMatchCardText(gd.game, gd.name);
+              }
+              geminiSkip = true;
+              if (!match) vsSetPill('hunting', 'Seen: ' + gd.name.slice(0, 22) + ' (no DB)');
+            }
+          } catch (ge) {
+            vsLogDiag('AI err: ' + (ge && ge.message ? ge.message : 'offline'));
+          } finally {
+            clearTimeout(tmr);
+          }
+        }
+      } catch (ce) {
+        vsLogDiag('AI crop err: ' + (ce && ce.message ? ce.message : 'err'));
+      }
+    }
+
+          if (!match && !geminiSkip) {
+          // STEP B: Wide Title-Zone crop
           const vwMax = sourceEl.videoWidth || sourceEl.naturalWidth || sourceEl.width || 1280;
           const vhMax = sourceEl.videoHeight || sourceEl.naturalHeight || sourceEl.height || 720;
           const padX = 0;
@@ -5198,7 +5269,7 @@ video, canvas {
           const wideW = Math.min(vwMax - wideX, srcW + padX * 2);
           const titleY = Math.max(0, srcY + (game === 'One Piece' ? srcH * 0.72 : srcH * 0.02));
           const titleH = Math.min(vhMax - titleY, Math.max(60, srcH * 0.18));
-          const scale = Math.min(3.5, Math.max(1.6, 980 / Math.max(1, wideW)));
+          scale = Math.min(3.5, Math.max(1.6, 980 / Math.max(1, wideW)));
           const crop = document.createElement('canvas');
           crop.width = Math.max(360, Math.min(1080, Math.round(wideW * scale)));
           crop.height = Math.max(120, Math.min(420, Math.round(titleH * scale)));
@@ -5211,7 +5282,7 @@ video, canvas {
           if (prevImg) { prevImg.src = cropUrl; prevImg.classList.remove('hidden'); }
 
           vsSetPill('scanning', '2/3 Running OCR on title...');
-          const worker = typeof getOcrWorker === 'function' ? await getOcrWorker() : null;
+          worker = typeof getOcrWorker === 'function' ? await getOcrWorker() : null;
           if (!worker) {
             vsSetPill('hunting', 'OCR engine unavailable — check internet');
             vsLogDiag('Tesseract.js failed to load');
@@ -5225,8 +5296,9 @@ video, canvas {
             match = await vsMatchCardText(game, text);
           }
 
-          // STEP C: Fallback to upper-45% band with PSM 11 if title strip missed
-          if (!match) {
+          }
+          // STEP C: Fallback to upper-45% band
+          if (!match && !geminiSkip) {
             const bandH = Math.max(120, Math.round(srcH * 0.45));
             const full = document.createElement('canvas');
             full.width = Math.max(300, Math.min(820, Math.round(srcW * scale * 0.85)));
