@@ -6009,5 +6009,509 @@ window.BuyListRadarScanOpt = {
 })();
 </script>
 
+<!-- PC_CLEAN_SCANNER_V1 -->
+<style>
+  #view-scanner {
+    background: #0d0e12 !important;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Top header bar */
+  #view-scanner .vs-topbar,
+  #view-scanner header {
+    background: #0d0e12 !important;
+    border-bottom: none !important;
+    padding: 12px 16px !important;
+    min-height: 52px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    box-shadow: none !important;
+  }
+
+  /* Hide cluttered overlays, binder bar, and green 3x3 grid */
+  #view-scanner .scan-frame,
+  #view-scanner .reticle,
+  #view-scanner .viewfinder [class*="grid"],
+  #view-scanner [id*="binder"],
+  #view-scanner [class*="binder"],
+  #view-scanner [id*="auction"],
+  #view-scanner [class*="auction"] {
+    display: none !important;
+  }
+
+  /* Rounded clean viewfinder */
+  #view-scanner video {
+    border-radius: 20px !important;
+    object-fit: cover !important;
+    width: calc(100% - 16px) !important;
+    margin: 0 8px !important;
+    filter: none !important;
+  }
+
+  /* Centered card frame (white idle -> green locked) */
+  #pc-frame-box {
+    position: fixed;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60vw;
+    max-width: 250px;
+    aspect-ratio: 63 / 88;
+    border: 2.5px solid rgba(255, 255, 255, 0.85);
+    border-radius: 14px;
+    pointer-events: none;
+    z-index: 40;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.16);
+  }
+  #pc-frame-box.pc-locked {
+    border: 3.5px solid #22c55e;
+    box-shadow: 0 0 18px rgba(34, 197, 94, 0.35), 0 0 0 9999px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Status pill centered at bottom of viewfinder */
+  #pc-status-pill {
+    position: fixed;
+    left: 50%;
+    bottom: 214px;
+    transform: translateX(-50%);
+    background: rgba(18, 20, 26, 0.88);
+    color: #ffffff;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    z-index: 55;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  #pc-status-pill.pc-processing {
+    background: #16a34a;
+    border-color: #22c55e;
+  }
+  #pc-status-pill.pc-hold {
+    background: linear-gradient(90deg, #16a34a 0%, #16a34a var(--pc-prog, 55%), rgba(18, 20, 26, 0.9) var(--pc-prog, 55%));
+    border-color: rgba(255, 255, 255, 0.18);
+  }
+
+  /* Bottom card slot (batch info / skeleton / matched card / picker) */
+  #pc-bottom-slot {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 92px;
+    min-height: 112px;
+    background: #15171c;
+    border: 1px solid #262a33;
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: #d6d9e0;
+    font-family: system-ui, -apple-system, sans-serif;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pc-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .pc-thumb {
+    width: 60px;
+    height: 84px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #232732;
+    flex-shrink: 0;
+  }
+  .pc-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pc-title-line {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .pc-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-num {
+    font-weight: 500;
+    color: #cbd5e1;
+  }
+  .pc-dismiss {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .pc-badge {
+    display: inline-block;
+    width: fit-content;
+    font-size: 11px;
+    font-weight: 600;
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 6px;
+    padding: 2px 7px;
+  }
+  .pc-set {
+    font-size: 12px;
+    color: #a8b0be;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-price-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+  }
+  .pc-price {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .pc-more-btn {
+    background: transparent;
+    border: none;
+    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 0;
+  }
+
+  /* Skeleton loading bars */
+  .pc-skel {
+    height: 16px;
+    border-radius: 6px;
+    background: #363942;
+    animation: pcPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pcPulse {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 0.95; }
+  }
+
+  /* Horizontal multi-match picker along the bottom */
+  .pc-picker-strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pc-pick-item {
+    min-width: 112px;
+    max-width: 112px;
+    background: #1d2028;
+    border: 1px solid #2e3340;
+    border-radius: 10px;
+    padding: 6px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: left;
+  }
+  .pc-pick-item.pc-active {
+    border-color: #22c55e;
+  }
+  .pc-pick-item img {
+    width: 100%;
+    height: 78px;
+    object-fit: cover;
+    border-radius: 5px;
+    background: #111318;
+  }
+  .pc-pick-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-pick-price {
+    font-size: 11px;
+    color: #4ade80;
+    font-weight: 700;
+  }
+
+  /* Clean bottom shutter + game pill */
+  #vs-snap-btn {
+    width: 72px !important;
+    height: 72px !important;
+    border-radius: 999px !important;
+    background: #ffffff !important;
+    border: 4px solid #0d0e12 !important;
+    box-shadow: 0 0 0 3px #ffffff !important;
+  }
+  #vs-game-select,
+  #view-scanner select {
+    background: #1a1c22 !important;
+    color: #ffffff !important;
+    border: 1px solid #2e323c !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    font-size: 14px !important;
+  }
+</style>
+<script>
+  (function () {
+    function esc(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function ensureShell() {
+      const root = document.getElementById('view-scanner');
+      if (!root) return null;
+
+      let frame = document.getElementById('pc-frame-box');
+      if (!frame) {
+        frame = document.createElement('div');
+        frame.id = 'pc-frame-box';
+        root.appendChild(frame);
+      }
+
+      let pill = document.getElementById('pc-status-pill');
+      if (!pill) {
+        pill = document.createElement('div');
+        pill.id = 'pc-status-pill';
+        root.appendChild(pill);
+      }
+
+      let slot = document.getElementById('pc-bottom-slot');
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.id = 'pc-bottom-slot';
+        root.appendChild(slot);
+      }
+
+      return { frame, pill, slot };
+    }
+
+    const state = {
+      candidates: [],
+      selectedIndex: 0
+    };
+
+    function setIdle() {
+      const ui = ensureShell();
+      if (!ui) return;
+      ui.frame.classList.remove('pc-locked');
+      ui.pill.className = '';
+      ui.pill.textContent = 'Bring your card closer to the camera';
+      ui.slot.innerHTML =
+        '<div style="font-size:12px;font-weight:700;letter-spacing:0.06em;color:#fff;">BATCH SCAN</div>' +
+        '<div style="font-size:13px;line-height:1.35;color:#a8b0be;">The camera scans cards automatically. Tap the shutter to scan manually.</div>';
+    }
+
+    function setHoldStill(pct) {
+      const ui = ensureShell();
+      if (!ui) return;
+      ui.frame.classList.add('pc-locked');
+      ui.pill.className = 'pc-hold';
+      ui.pill.style.setProperty('--pc-prog', (pct == null ? 55 : pct) + '%');
+      ui.pill.textContent = 'Hold Still...';
+    }
+
+    function setProcessing(thumbUrl) {
+      const ui = ensureShell();
+      if (!ui) return;
+      ui.frame.classList.remove('pc-locked');
+      ui.pill.className = 'pc-processing';
+      ui.pill.textContent = 'Processing Scan...';
+      ui.slot.innerHTML =
+        '<div class="pc-row">' +
+          '<img class="pc-thumb" src="' + esc(thumbUrl || '') + '" alt="" />' +
+          '<div class="pc-meta" style="gap:10px;">' +
+            '<div class="pc-skel" style="width:92%;"></div>' +
+            '<div class="pc-skel" style="width:68%;"></div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function renderSelected() {
+      const ui = ensureShell();
+      if (!ui || !state.candidates.length) return setIdle();
+      const c = state.candidates[state.selectedIndex] || state.candidates[0];
+      ui.frame.classList.remove('pc-locked');
+      ui.pill.className = '';
+      ui.pill.textContent = 'Tap × to scan next card';
+      ui.slot.innerHTML =
+        '<div class="pc-row">' +
+          '<img class="pc-thumb" src="' + esc(c.image || '') + '" alt="" />' +
+          '<div class="pc-meta">' +
+            '<div class="pc-title-line">' +
+              '<div class="pc-name">' + esc(c.name || 'Card') + ' <span class="pc-num">' + esc(c.number || '') + '</span></div>' +
+              '<button type="button" class="pc-dismiss" id="pc-dismiss-btn" aria-label="Dismiss">×</button>' +
+            '</div>' +
+            (c.variant ? '<div class="pc-badge">' + esc(c.variant) + '</div>' : '') +
+            '<div class="pc-set">' + esc(c.set || '') + '</div>' +
+            '<div class="pc-price-line">' +
+              '<div class="pc-price">RAW ' + esc(c.price || '$0.00') + '</div>' +
+              (state.candidates.length > 1 ? '<button type="button" class="pc-more-btn" id="pc-more-btn">More Results (' + state.candidates.length + ')</button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      const dBtn = document.getElementById('pc-dismiss-btn');
+      if (dBtn) dBtn.onclick = setIdle;
+      const mBtn = document.getElementById('pc-more-btn');
+      if (mBtn) mBtn.onclick = renderPicker;
+    }
+
+    function renderPicker() {
+      const ui = ensureShell();
+      if (!ui) return;
+      ui.slot.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<span style="font-size:12px;font-weight:700;color:#fff;">Select exact match</span>' +
+          '<button type="button" class="pc-dismiss" id="pc-back-btn">×</button>' +
+        '</div>' +
+        '<div class="pc-picker-strip" id="pc-picker-strip"></div>';
+
+      const strip = document.getElementById('pc-picker-strip');
+      state.candidates.forEach(function (c, i) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pc-pick-item' + (i === state.selectedIndex ? ' pc-active' : '');
+        btn.innerHTML =
+          '<img src="' + esc(c.image || '') + '" alt="" />' +
+          '<div class="pc-pick-name">' + esc(c.name || '') + '</div>' +
+          '<div class="pc-pick-price">' + esc(c.price || '$0.00') + '</div>';
+        btn.onclick = function () {
+          state.selectedIndex = i;
+          renderSelected();
+        };
+        strip.appendChild(btn);
+      });
+
+      const bBtn = document.getElementById('pc-back-btn');
+      if (bBtn) bBtn.onclick = renderSelected;
+    }
+
+    window.pcScannerUI = {
+      idle: setIdle,
+      holdStill: setHoldStill,
+      processing: setProcessing,
+      showMatches: function (list) {
+        state.candidates = Array.isArray(list) ? list : (list ? [list] : []);
+        state.selectedIndex = 0;
+        renderSelected();
+      },
+      showPicker: renderPicker
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setIdle);
+    } else {
+      setIdle();
+    }
+  })();
+</script>
+
+<!-- PC_CLEAN_SCANNER_V1 -->
+<style>
+#view-scanner{background:#0d0e12!important;padding:0!important;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#view-scanner .vs-topbar,#view-scanner header{background:#0d0e12!important;border:0!important;padding:12px 16px!important;min-height:52px!important;display:flex!important;align-items:center!important;gap:12px!important}
+#view-scanner .scan-frame,#view-scanner .reticle,#view-scanner [id*="binder"],#view-scanner [class*="binder"],#view-scanner [id*="auction"],#view-scanner [class*="auction"]{display:none!important}
+#view-scanner video{border-radius:20px!important;object-fit:cover!important;width:calc(100% - 16px)!important;margin:0 8px!important;filter:none!important}
+</style>
+<style>
+#pc-frame-box{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%);width:60vw;max-width:250px;aspect-ratio:63/88;border:2.5px solid rgba(255,255,255,.85);border-radius:14px;pointer-events:none;z-index:40;box-shadow:0 0 0 9999px rgba(0,0,0,.16)}
+#pc-frame-box.pc-locked{border:3.5px solid #22c55e;box-shadow:0 0 18px rgba(34,197,94,.35),0 0 0 9999px rgba(0,0,0,.12)}
+#pc-status-pill{position:fixed;left:50%;bottom:214px;transform:translateX(-50%);background:rgba(18,20,26,.88);color:#fff;font-size:13px;font-weight:600;padding:7px 16px;border-radius:8px;z-index:55;pointer-events:none;white-space:nowrap}
+#pc-status-pill.pc-processing{background:#16a34a}
+#pc-status-pill.pc-hold{background:linear-gradient(90deg,#16a34a var(--pc-prog,55%),rgba(18,20,26,.9) var(--pc-prog,55%))}
+#pc-bottom-slot{position:fixed;left:10px;right:10px;bottom:92px;min-height:112px;background:#15171c;border:1px solid #262a33;border-radius:14px;padding:12px 14px;color:#d6d9e0;z-index:50;display:flex;flex-direction:column;justify-content:center;gap:8px}
+</style>
+<style>
+.pc-row{display:flex;align-items:center;gap:12px}
+.pc-thumb{width:60px;height:84px;border-radius:6px;object-fit:cover;background:#232732;flex-shrink:0}
+.pc-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pc-title-line{display:flex;justify-content:space-between;gap:8px}
+.pc-name{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-num{font-weight:500;color:#cbd5e1}
+.pc-dismiss{width:24px;height:24px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:0;color:#fff;font-size:14px;flex-shrink:0}
+.pc-badge{display:inline-block;width:fit-content;font-size:11px;font-weight:600;color:#e2e8f0;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:2px 7px}
+.pc-set{font-size:12px;color:#a8b0be;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-price-line{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.pc-price{font-size:14px;font-weight:700;color:#fff}
+.pc-more-btn{background:0;border:0;color:#e2e8f0;font-size:13px;font-weight:600;padding:4px 0}
+.pc-skel{height:16px;border-radius:6px;background:#363942;animation:pcPulse 1.2s ease-in-out infinite}
+@keyframes pcPulse{0%,100%{opacity:.55}50%{opacity:.95}}
+.pc-picker-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:2px}
+.pc-pick-item{min-width:112px;max-width:112px;background:#1d2028;border:1px solid #2e3340;border-radius:10px;padding:6px;flex-shrink:0;display:flex;flex-direction:column;gap:4px;text-align:left}
+.pc-pick-item.pc-active{border-color:#22c55e}
+.pc-pick-item img{width:100%;height:78px;object-fit:cover;border-radius:5px;background:#111318}
+.pc-pick-name{font-size:11px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-pick-price{font-size:11px;color:#4ade80;font-weight:700}
+#vs-snap-btn{width:72px!important;height:72px!important;border-radius:999px!important;background:#fff!important;border:4px solid #0d0e12!important;box-shadow:0 0 0 3px #fff!important}
+#vs-game-select,#view-scanner select{background:#1a1c22!important;color:#fff!important;border:1px solid #2e323c!important;border-radius:12px!important;padding:8px 12px!important;font-size:14px!important}
+</style>
+
+<script>
+(function(){
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function ui(){
+var r=document.getElementById('view-scanner');if(!r)return null;
+var f=document.getElementById('pc-frame-box');if(!f){f=document.createElement('div');f.id='pc-frame-box';r.appendChild(f);}
+var p=document.getElementById('pc-status-pill');if(!p){p=document.createElement('div');p.id='pc-status-pill';r.appendChild(p);}
+var s=document.getElementById('pc-bottom-slot');if(!s){s=document.createElement('div');s.id='pc-bottom-slot';r.appendChild(s);}
+return{f:f,p:p,s:s};}
+var st={list:[],i:0};
+function idle(){var u=ui();if(!u)return;u.f.classList.remove('pc-locked');u.p.className='';u.p.textContent='Bring your card closer to the camera';u.s.innerHTML='<div style="font-size:12px;font-weight:700;color:#fff">BATCH SCAN</div><div style="font-size:13px;color:#a8b0be">Camera scans automatically. Tap shutter for manual scan.</div>';}
+function hold(pct){var u=ui();if(!u)return;u.f.classList.add('pc-locked');u.p.className='pc-hold';u.p.style.setProperty('--pc-prog',(pct==null?55:pct)+'%');u.p.textContent='Hold Still...';}
+function proc(img){var u=ui();if(!u)return;u.f.classList.remove('pc-locked');u.p.className='pc-processing';u.p.textContent='Processing Scan...';u.s.innerHTML='<div class="pc-row"><img class="pc-thumb" src="'+esc(img||'')+'" alt=""/><div class="pc-meta" style="gap:10px"><div class="pc-skel" style="width:92%"></div><div class="pc-skel" style="width:68%"></div></div></div>';}
+function showSel(){var u=ui();if(!u||!st.list.length)return idle();var c=st.list[st.i]||st.list[0];
+u.f.classList.remove('pc-locked');u.p.className='';u.p.textContent='Tap × to scan next card';
+var b=c.variant?'<div class="pc-badge">'+esc(c.variant)+'</div>':'';
+var m=st.list.length>1?'<button type="button" class="pc-more-btn" id="pc-more-btn">More Results ('+st.list.length+')</button>':'';
+u.s.innerHTML='<div class="pc-row"><img class="pc-thumb" src="'+esc(c.image||'')+'" alt=""/><div class="pc-meta"><div class="pc-title-line"><div class="pc-name">'+esc(c.name||'Card')+' <span class="pc-num">'+esc(c.number||'')+'</span></div><button type="button" class="pc-dismiss" id="pc-x">×</button></div>'+b+'<div class="pc-set">'+esc(c.set||'')+'</div><div class="pc-price-line"><div class="pc-price">RAW '+esc(c.price||'$0.00')+'</div>'+m+'</div></div></div>';
+var x=document.getElementById('pc-x');if(x)x.onclick=idle;
+var mb=document.getElementById('pc-more-btn');if(mb)mb.onclick=picker;}
+function picker(){var u=ui();if(!u)return;
+u.s.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:700;color:#fff">Select exact match</span><button type="button" class="pc-dismiss" id="pc-b">×</button></div><div class="pc-picker-strip" id="pc-strip"></div>';
+var el=document.getElementById('pc-strip');
+st.list.forEach(function(c,idx){var btn=document.createElement('button');btn.type='button';btn.className='pc-pick-item'+(idx===st.i?' pc-active':'');btn.innerHTML='<img src="'+esc(c.image||'')+'" alt=""/><div class="pc-pick-name">'+esc(c.name||'')+'</div><div class="pc-pick-price">'+esc(c.price||'$0.00')+'</div>';btn.onclick=function(){st.i=idx;showSel();};el.appendChild(btn);});
+var bk=document.getElementById('pc-b');if(bk)bk.onclick=showSel;}
+window.pcScannerUI={idle:idle,holdStill:hold,processing:proc,showMatches:function(a){st.list=Array.isArray(a)?a:(a?[a]:[]);st.i=0;showSel();},showPicker:picker};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',idle);else idle();
+})();
+</script>
+
 </body>
 </html>
