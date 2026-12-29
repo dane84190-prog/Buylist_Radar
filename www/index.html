@@ -228,6 +228,25 @@
   }
 </style>
 
+
+<script id="radar-cam-guard">
+(function() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  const _origGUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+  navigator.mediaDevices.getUserMedia = async function(constraints) {
+    try {
+      if (window.scanStream && window.scanStream.getTracks) {
+        window.scanStream.getTracks().forEach(t => t.stop());
+      }
+      if (window.VS && window.VS.stream && window.VS.stream.getTracks) {
+        window.VS.stream.getTracks().forEach(t => t.stop());
+      }
+    } catch (_) {}
+    return _origGUM(constraints);
+  };
+})();
+</script>
+
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -2160,7 +2179,7 @@
             img: (c.card_images && c.card_images[0] && (c.card_images[0].image_url_small || c.card_images[0].image_url)) || ''
           }));
         } else if (game === 'Pokémon') {
-          const url = `https://api.pokemontcg.io/v2/cards?q=name:${encodeURIComponent(q)}*&pageSize=24`;
+          const url = `https://buylist.vaporxtechnologies.com.au/api/search?q=${encodeURIComponent(q)}`;
           const res = await fetch(url);
           if (!res.ok) throw new Error(`Pokémon TCG API returned ${res.status}`);
           const data = await res.json();
