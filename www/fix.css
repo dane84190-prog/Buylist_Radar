@@ -1,0 +1,5 @@
+.screen-section { display: none; }
+.screen-section.active { display: block; }
+.scanner-action-bar { position: relative; z-index: 20; display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; background: #101014; border: 1px solid #27272a; border-radius: 12px; margin-bottom: 10px; }
+#binder-mode-btn, .binder-btn, [data-binder-btn] { position: static !important; inset: auto !important; z-index: auto !important; }
+#card-locator-box { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
