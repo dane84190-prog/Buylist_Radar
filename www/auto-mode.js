@@ -16,7 +16,7 @@
 
   const btn = document.createElement("button");
   btn.id = "br-auto-btn"; btn.textContent = "⚡ AUTO HUNT";
-  btn.style.cssText = "position:fixed;top:12px;right:12px;z-index:9000;background:#00ff66;color:#000;border:none;border-radius:999px;padding:7px 14px;font:900 11px system-ui;letter-spacing:0.06em;box-shadow:0 0 18px rgba(0,255,102,0.55);";
+  btn.style.cssText = "position:fixed;bottom:88px;right:14px;z-index:999999;background:#00ff66;color:#000;border:none;border-radius:999px;padding:7px 14px;font:900 11px system-ui;letter-spacing:0.06em;box-shadow:0 0 18px rgba(0,255,102,0.55);";
 
   const ov = document.createElement("div");
   ov.id = "br-auto-ov";
@@ -173,7 +173,7 @@
       const card = (data.cards && data.cards[0]) || data.card || data;
       if (card && (card.name || card.cardName)) {
         hud.style.display = "block";
-        hud.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><div style="font-weight:900;font-size:15px;">${card.name || card.cardName}</div><div style="font-size:11px;color:#a1a1aa;">${card.set_name || card.set || "Detected"}</div></div><div style="text-align:right;"><div style="color:#00ff66;font-weight:900;font-size:16px;">$${Number(card.top_buylist_aud || card.buylist || 0).toFixed(2)}</div><div style="color:#ff3b7f;font-weight:700;font-size:11px;">Mkt $${Number(card.market_price_aud || card.market || 0).toFixed(2)}</div></div></div>`;
+        hud.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><div style="font-weight:900;font-size:15px;">${card.name || card.cardName}</div><div style="font-size:11px;color:#a1a1aa;">${card.set_name || card.set || "Detected"}</div></div><div style="text-align:right;"><div style="color:#00ff66;font-weight:900;font-size:16px;">$${Number(card.top_buylist_aud || card.buylist || 0).toFixed(2)}</div><div style="color:#ff3b7f;font-weight:700;font-size:11px;">Mkt $${Number(card.market_price_aud || card.marketPrice || card.market_price || card.market || card.price || card.ungraded || card.loose_price || 0).toFixed(2)}</div></div></div>`;
         stat.textContent = "⚡ HIT — NEXT CARD";
       }
     } catch { stat.textContent = "⚡ HUNTING..."; }
