@@ -311,9 +311,7 @@ video, canvas {
 
 <link rel="stylesheet" href="pro-ui.css?v=4">
 <style id="vs-strip-rm-style">[data-vs-remove]:active{background:#dc2626!important;border-color:#ef4444!important;color:#fff!important;transform:scale(0.92);}</style>
-<link rel="stylesheet" href="fix.css">
 </head>
-<script defer src="splash.js"></script>
 <body class="min-h-screen flex flex-col">
 
   <!-- Top App Bar -->
@@ -2343,7 +2341,7 @@ video, canvas {
       document.getElementById('scan-progress-bar').style.width = clamped + '%';
     }
 
-    function parseGridSpec(spec) { if(window.__brForcedNextGrid){spec=window.__brForcedNextGrid;window.__brForcedNextGrid="";}else{spec="auto";}
+    function parseGridSpec(spec) {
       if (spec === 'auto') return { auto: true, cols: 1, rows: 1 };
       const parts = (spec || '1x1').split('x').map(n => parseInt(n, 10) || 1);
       return { auto: false, cols: parts[0], rows: parts[1] };
@@ -2855,7 +2853,7 @@ video, canvas {
       renderScanQueue();
     }
 
-    async function runOcrOnItem(item, worker) { if(window.__brAiQueueOcr)return window.__brAiQueueOcr(item,worker,{match:typeof matchSingleScannedItem==="function"?matchSingleScannedItem:null,render:typeof renderScanQueue==="function"?renderScanQueue:null,progress:typeof setScanProgress==="function"?setScanProgress:null});
+    async function runOcrOnItem(item, worker) {
       if (!worker) {
         item.status = 'OCR unavailable — type card name';
         renderScanQueue();
@@ -2897,7 +2895,7 @@ video, canvas {
       }
     }
 
-    async function sliceSourceToQueue(sourceEl, srcW, srcH) { if(window.__brAutoSlice&&!window.__brSliceBypass)return window.__brAutoSlice(sourceEl,srcW,srcH,sliceSourceToQueue);
+    async function sliceSourceToQueue(sourceEl, srcW, srcH) {
       playScanBeep('snap');
       const game = document.getElementById('scan-game').value;
       const g = parseGridSpec(document.getElementById('scan-grid').value);
@@ -2958,7 +2956,7 @@ video, canvas {
       }
 
       renderScanQueue();
-      const worker = window.__brAiQueueOcr?{__brAi:true}:await getOcrWorker();
+      const worker = await getOcrWorker();
       for (let i = 0; i < added.length; i++) {
         setScanProgress(`Scanning card ${i + 1} of ${added.length} (Dual-Zone OCR)...`, ((i + 0.5) / added.length) * 100);
         await runOcrOnItem(added[i], worker);
@@ -3832,7 +3830,7 @@ video, canvas {
           ${c.img ? `<img src="${esc(c.img)}" alt="" class="w-6 h-8 rounded object-cover bg-slate-950" />` : ''}
           <div class="max-w-[115px]">
             <div class="text-[10px] font-extrabold text-white truncate">${esc(c.name)}</div>
-            <div class="text-[9px] truncate">${Number(c.priceAud || 0) > 0 ? window.blMarketBadgeHtml(c.priceAud) : esc(c.setCode || c.game)}</div>
+            <div class="text-[9px] font-bold text-emerald-300 truncate">${Number(c.priceAud || 0) > 0 ? '$' + Number(c.priceAud).toFixed(2) + ' AUD' : esc(c.setCode || c.game)}</div>
           </div>
           <button type="button" data-vs-remove="${idx}" aria-label="Remove ${esc(c.name)}" style="width:26px;height:26px;min-width:26px;margin-left:2px;border-radius:9999px;background:#18181b;border:1px solid #3f3f46;color:#f4f4f5;font-size:16px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;">&times;</button>
         </div>
@@ -6604,7 +6602,7 @@ window.BuyListRadarScanOpt = {
   }
   function onShutter(){
     if(window.__brViewMode==='binder'){
-      var frame=captureFrame(1600);if(frame&&window.__brBinderSnap){window.__brBinderSnap(frame);return;}if(!frame){showToast('Camera not ready yet','#ef4444');return;}
+      var frame=captureFrame(1600);if(!frame){showToast('Camera not ready yet','#ef4444');return;}
       flash();curCanvas=frame;var fit=autoFit(frame);curBox=fit.box;curGrid=fit.grid;curSkip={};cellSt={};
       bImg.src=frame.toDataURL('image/jpeg',0.86);ov.classList.add('br-open');
       sizeBox();renderCells();setScanBtn('scan');
@@ -8011,7 +8009,7 @@ body.br-pager-on main{flex:0 0 auto!important;width:100%!important;max-width:100
       sf[url]=fp;
       return fp.then(function(o){delete sf[url];return new Response(o.t,{status:o.st,headers:{'Content-Type':o.ct}});},function(e){delete sf[url];throw e;});
     }
-    if(m==='POST'&&/\/api\/scan-card(?:\?|$)/i.test(url)&&init&&typeof init.body==='string'&&init.body.indexOf('"noCache":true')===-1){
+    if(m==='POST'&&/\/api\/scan-card(?:\?|$)/i.test(url)&&init&&typeof init.body==='string'){
       var t0=performance.now();
       return prepBody(init.body).then(function(p){
         if(p.hit){pill('CACHE '+Math.round(performance.now()-t0)+'ms','');return new Response(p.hit,{status:200,headers:{'Content-Type':'application/json'}});}
@@ -8051,571 +8049,4 @@ body.br-pager-on main{flex:0 0 auto!important;width:100%!important;max-width:100
 })();
 
 </script>
-<script>
-window.BL_PRICE_COLORS = { market: '#ff4d6d', buylist: '#22c55e' };
-window.blFmtAud = function(v) {
-  const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? '$' + n.toFixed(2) + ' AUD' : 'No Market';
-};
-window.blMarketBadgeHtml = function(priceAud) {
-  const n = Number(priceAud);
-  const label = Number.isFinite(n) && n > 0 ? 'MKT ' + window.blFmtAud(n) : 'MKT —';
-  return '<span style="color:#ff4d6d;font-weight:700;font-variant-numeric:tabular-nums;">' + label + '</span>';
-};
-window.blBuylistBadgeHtml = function(amount, mode) {
-  const n = Number(amount);
-  const tag = mode === 'credit' ? 'CR' : 'BUY';
-  const label = Number.isFinite(n) && n > 0 ? tag + ' ' + window.blFmtAud(n) : tag + ' —';
-  return '<span style="color:#22c55e;font-weight:700;font-variant-numeric:tabular-nums;">' + label + '</span>';
-};
-</script>
-<style id="br-bpage-css">
-#br-grid-bar,#scan-grid,label[for="scan-grid"]{display:none!important}
-#br-bq-pill{
-  position:fixed;top:56px;left:50%;transform:translateX(-50%);
-  z-index:99980;display:none;flex-direction:column;align-items:center;
-  gap:4px;padding:7px 14px;border-radius:9999px;background:#070c0e;
-  border:1px solid #1ee89a;color:#eefaf5;font-size:12px;font-weight:800;
-  box-shadow:0 8px 22px rgba(0,0,0,.75);max-width:90vw
-}
-.br-bqp-bar{
-  display:block;width:100%;height:3px;border-radius:2px;
-  background:rgba(255,255,255,.15);overflow:hidden
-}
-.br-bqp-bar i,.br-bq-prog i{
-  display:block;height:100%;width:42%;background:#1ee89a;
-  animation:brbq 1.1s linear infinite
-}
-@keyframes brbq{
-  0%{transform:translateX(-100%)}100%{transform:translateX(260%)}
-}
-#br-bq-panel{
-  position:fixed;inset:0;z-index:99990;background:#050809;color:#f1f7f4;
-  overflow-y:auto;padding:12px 10px 80px;display:none;
-  font-family:system-ui,-apple-system,sans-serif
-}
-.br-bqh{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:6px 2px 10px;border-bottom:1px solid rgba(255,255,255,.12);
-  position:sticky;top:0;background:#050809;z-index:2
-}
-.br-bq-ttl{font-size:15px;font-weight:900;color:#fff}
-.br-bq-btns,.br-bq-pa{display:flex;gap:6px;align-items:center;flex-shrink:0}
-.br-bq-btns button,.br-bq-pa button{
-  background:#121b1e;color:#e4f2ec;border-radius:9999px;
-  border:1px solid rgba(255,255,255,.18);padding:5px 11px;
-  font-size:12px;font-weight:800
-}
-.br-bq-x{background:#1f2c30!important;padding:5px 12px!important}
-.br-bq-prog{
-  height:3px;background:rgba(255,255,255,.1);overflow:hidden;margin:6px 0 8px
-}
-.br-bq-empty{
-  padding:36px 16px;text-align:center;color:#93a8a1;
-  font-size:14px;line-height:1.45
-}
-.br-bq-pg{
-  background:#0b1113;border:1px solid rgba(255,255,255,.12);
-  border-radius:14px;margin-top:10px;overflow:hidden
-}
-.br-bq-pgh{display:flex;align-items:center;gap:10px;padding:9px}
-.br-bq-pth{
-  width:46px;height:62px;object-fit:cover;border-radius:6px;
-  background:#162024;flex-shrink:0
-}
-.br-bq-pi{flex:1;min-width:0}
-.br-bq-pt{font-size:14px;font-weight:900;color:#fff}
-.br-bq-pm{font-size:12px;color:#9eb5ae;margin-top:2px}
-.br-bq-pm.error{color:#ff6b6b}
-.br-bq-pm.done{color:#1ee89a}
-.br-bq-list{border-top:1px solid rgba(255,255,255,.08)}
-.br-bq-row{
-  display:flex;align-items:center;gap:9px;padding:7px 9px;
-  border-bottom:1px solid rgba(255,255,255,.06)
-}
-.br-bq-cth{
-  width:38px;height:52px;object-fit:cover;border-radius:5px;
-  background:#162024;flex-shrink:0
-}
-.br-bq-ci{flex:1;min-width:0}
-.br-bq-cn{
-  font-size:13px;font-weight:800;color:#fff;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis
-}
-.br-bq-cm{font-size:11px;color:#99ada6;margin-top:1px}
-.br-bq-cs{font-size:10px;color:#62d7ff;margin-top:1px}
-.br-bq-cp{text-align:right;flex-shrink:0}
-.br-bq-bl{font-size:12px;font-weight:900;color:#1ee89a}
-.br-bq-mk{font-size:11px;font-weight:700;color:#fbbf24;margin-top:1px}
-
-</style>
-<script id="br-bpage-js">
-(function(){
-if(window.__brBpageInit)return;
-window.__brBpageInit=true;
-var KEY='br_binder_pages_v1';
-var pages=[],memImg={},pQ=[],pAct=0,open=false,_ac=null;
-window.__brMode='single';
-try{
-  var raw=localStorage.getItem(KEY);
-  if(raw){var ar=JSON.parse(raw);if(Array.isArray(ar))pages=ar;}
-}catch(e){}
-function base(){
-  var h=String((location&&location.hostname)||'').toLowerCase();
-  if(h==='buylist.vaporxtechnologies.com.au')return '';
-  if(h.slice(-11)==='.vercel.app')return '';
-  return 'https://buylist.vaporxtechnologies.com.au';
-}
-function esc(s){
-  return String(s==null?'':s)
-    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-function beep(f,d,v,dl){
-  try{
-    var C=window.AudioContext||window.webkitAudioContext;
-    if(!C)return;
-    if(!_ac)_ac=new C();
-    if(_ac.state==='suspended')_ac.resume();
-    var t=_ac.currentTime+(dl||0);
-    var o=_ac.createOscillator(),g=_ac.createGain();
-    o.type='sine';o.frequency.value=f;
-    g.gain.setValueAtTime(v||0.05,t);
-    g.gain.exponentialRampToValueAtTime(0.001,t+d);
-    o.connect(g);g.connect(_ac.destination);
-    o.start(t);o.stop(t+d+0.02);
-  }catch(e){}
-}
-function save(){
-  var slim=pages.slice(0,15).map(function(p){
-    return {
-      id:p.id,ts:p.ts,num:p.num,status:p.status,msg:p.msg,
-      cols:p.cols,rows:p.rows,thumbDu:p.thumbDu||'',
-      cards:(p.cards||[]).map(function(c){
-        return {
-          row:c.row,col:c.col,game:c.game,name:c.name,
-          setCode:c.setCode,number:c.number,thumb:c.thumb||'',
-          market:c.market,buylist:c.buylist,store:c.store||''
-        };
-      })
-    };
-  });
-  try{localStorage.setItem(KEY,JSON.stringify(slim));}
-  catch(e){
-    try{
-      var tiny=slim.slice(0,8).map(function(p){
-        var c=Object.assign({},p);c.thumbDu='';
-        c.cards=p.cards.map(function(x){
-          var y=Object.assign({},x);y.thumb='';return y;
-        });
-        return c;
-      });
-      localStorage.setItem(KEY,JSON.stringify(tiny));
-    }catch(e2){}
-  }
-}
-function readMode(){
-  var bs=document.querySelectorAll('[data-vsmode]');
-  for(var i=0;i<bs.length;i++){
-    var b=bs[i],cl=String(b.className||'').toLowerCase();
-    var on=b.getAttribute('aria-pressed')==='true';
-    if(on||cl.indexOf('active')!==-1||cl.indexOf('selected')!==-1){
-      window.__brMode=b.getAttribute('data-vsmode')||'single';
-      break;
-    }
-  }
-}
-document.addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('[data-vsmode]'):null;
-  if(b){
-    window.__brMode=b.getAttribute('data-vsmode')||'single';
-    render();
-  }
-},true);
-var _origFetch=window.fetch;
-if(typeof _origFetch==='function'){
-  window.fetch=function(url,init){
-    try{
-      var u=typeof url==='string'?url:(url&&url.url)||'';
-      var m=init?String(init.method||'GET').toUpperCase():'GET';
-      if(u.indexOf('/api/scan-card')!==-1&&m==='POST'){
-        var bd=init&&typeof init.body==='string'?init.body:'';
-        var isB=bd.indexOf('"mode":"binder"')!==-1;
-        var isN=bd.indexOf('"noCache":true')!==-1;
-        if(!isB&&!isN&&window.__brMode==='binder'){
-          var sk=JSON.stringify({ok:false,skipped:true});
-          return Promise.resolve(new Response(sk,{
-            status:200,headers:{'Content-Type':'application/json'}
-          }));
-        }
-      }
-    }catch(e){}
-    return _origFetch.apply(this,arguments);
-  };
-}
-function money(v){
-  return (v!=null&&isFinite(v)&&v>0)
-    ?('A$'+Number(v).toFixed(2)):'-';
-}
-function exportCsv(){
-  var r=[['Page','Row','Col','Game','Name',
-    'Set','Num','Mkt','Buy','Shop']];
-  pages.forEach(function(p){
-    (p.cards||[]).forEach(function(c){
-      r.push([p.num,c.row,c.col,c.game,c.name,c.setCode,c.number,
-        c.market!=null?c.market:'',
-        c.buylist!=null?c.buylist:'',c.store||'']);
-    });
-  });
-  var csv=r.map(function(x){
-    return x.map(function(v){
-      return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-    }).join(',');
-  }).join('\n');
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
-  a.download='buylist-radar-binder.csv';
-  a.click();
-}
-function mountUI(){
-  if(!document.getElementById('br-bq-pill')){
-    var pl=document.createElement('button');
-    pl.id='br-bq-pill';pl.type='button';
-    pl.onclick=function(){open=true;render();};
-    document.body.appendChild(pl);
-  }
-  if(document.getElementById('br-bq-panel'))return;
-  var pn=document.createElement('div');
-  pn.id='br-bq-panel';
-  pn.addEventListener('click',function(e){
-    var el=e.target&&e.target.closest
-      ?e.target.closest('[data-bract]'):null;
-    if(!el)return;
-    var k=el.getAttribute('data-bract');
-    var id=el.getAttribute('data-id');
-    if(k==='close'){open=false;render();}
-    else if(k==='csv'){exportCsv();}
-    else if(k==='clear'){pages=[];memImg={};pQ=[];save();render();}
-    else if(k==='del'){
-      pages=pages.filter(function(x){return x.id!==id;});
-      delete memImg[id];save();render();
-    }else if(k==='retry'){
-      var pg=pages.find(function(x){return x.id===id;});
-      if(pg&&memImg[id]){
-        pg.status='queued';pg.msg='Queued for retry...';pg._rt=0;
-        pQ.push(pg);pumpPages();render();
-      }
-    }
-  });
-  document.body.appendChild(pn);
-}
-function render(){
-  mountUI();
-  var pl=document.getElementById('br-bq-pill');
-  var pn=document.getElementById('br-bq-panel');
-  var totC=0,busy=0;
-  pages.forEach(function(p){
-    totC+=(p.cards||[]).length;
-    var s=p.status;
-    if(s==='queued'||s==='scanning'||s==='pricing')busy++;
-  });
-  var show=(window.__brMode==='binder'||pages.length>0);
-  pl.style.display=show?'flex':'none';
-  if(show){
-    var txt=busy?(busy+' scanning \u00b7 '+totC+' cards')
-      :(pages.length
-        ?(pages.length+' pg \u00b7 '+totC+' cards - View')
-        :'Binder Ready - Tap Shutter');
-    pl.innerHTML='<span class="br-bqp-t">'+esc(txt)+'</span>'
-      +(busy?'<span class="br-bqp-bar"><i></i></span>':'');
-  }
-  pn.style.display=open?'block':'none';
-  if(!open)return;
-  var out='<div class="br-bqh"><div class="br-bq-ttl">Binder ('
-    +pages.length+' pg \u00b7 '+totC+' cards)</div>'
-    +'<div class="br-bq-btns">'
-    +'<button type="button" data-bract="csv">CSV</button>'
-    +'<button type="button" data-bract="clear">Clear</button>'
-    +'<button type="button" class="br-bq-x" data-bract="close">X</button>'
-    +'</div></div>';
-  if(busy)out+='<div class="br-bq-prog"><i></i></div>';
-  if(!pages.length)out+='<div class="br-bq-empty">Switch to Binder '
-    +'and tap Shutter to scan every card on the page.</div>';
-  pages.forEach(function(p){
-    var cnt=(p.cards||[]).length;
-    var lay=(p.cols&&p.rows)?(p.cols+'x'+p.rows+' \u00b7 '):'';
-    out+='<div class="br-bq-pg"><div class="br-bq-pgh">';
-    out+=p.thumbDu?'<img class="br-bq-pth" src="'+esc(p.thumbDu)+'">'
-      :'<div class="br-bq-pth"></div>';
-    out+='<div class="br-bq-pi"><div class="br-bq-pt">Page '+esc(p.num)
-      +(cnt?' \u00b7 '+esc(lay)+cnt+' cards':'')+'</div>'
-      +'<div class="br-bq-pm '+esc(p.status)+'">'
-      +esc(p.msg||p.status)+'</div></div><div class="br-bq-pa">';
-    if(p.status==='error'&&memImg[p.id])
-      out+='<button type="button" data-bract="retry" '
-        +'data-id="'+esc(p.id)+'">Retry</button>';
-    out+='<button type="button" data-bract="del" '
-      +'data-id="'+esc(p.id)+'">X</button></div></div>';
-    if(cnt){
-      out+='<div class="br-bq-list">';
-      p.cards.forEach(function(c){
-        out+='<div class="br-bq-row">';
-        out+=c.thumb?'<img class="br-bq-cth" src="'+esc(c.thumb)+'">'
-          :'<div class="br-bq-cth"></div>';
-        out+='<div class="br-bq-ci"><div class="br-bq-cn">'
-          +esc(c.name||'?')+'</div><div class="br-bq-cm">'
-          +esc(c.game||'')+(c.setCode?' \u00b7 '+esc(c.setCode):'')
-          +(c.number?' '+esc(c.number):'')+'</div>'
-          +(c.store?'<div class="br-bq-cs">'+esc(c.store)+'</div>':'')
-          +'</div><div class="br-bq-cp">'
-          +'<div class="br-bq-bl">BL '+money(c.buylist)+'</div>'
-          +'<div class="br-bq-mk">MK '+money(c.market)+'</div>'
-          +'</div></div>';
-      });
-      out+='</div>';
-    }
-    out+='</div>';
-  });
-  pn.innerHTML=out;
-}
-function loadImg(src){
-  return new Promise(function(res,rej){
-    var im=new Image();
-    im.onload=function(){res(im);};
-    im.onerror=rej;
-    im.src=src;
-  });
-}
-function drawScaled(el,sw,sh,maxD,ql){
-  var r=Math.min(1,maxD/Math.max(1,sw,sh));
-  var cv=document.createElement('canvas');
-  cv.width=Math.max(1,Math.round(sw*r));
-  cv.height=Math.max(1,Math.round(sh*r));
-  cv.getContext('2d').drawImage(el,0,0,cv.width,cv.height);
-  return cv.toDataURL('image/jpeg',ql);
-}
-function normFrame(f){
-  if(typeof f==='string'){
-    return loadImg(f).then(function(im){
-      var w=im.naturalWidth||im.width;
-      var h=im.naturalHeight||im.height;
-      return {
-        img:im,
-        fullDu:drawScaled(im,w,h,1600,0.80),
-        thumbDu:drawScaled(im,w,h,160,0.65)
-      };
-    });
-  }
-  if(typeof Blob!=='undefined'&&f instanceof Blob){
-    var bu=URL.createObjectURL(f);
-    return normFrame(bu).then(function(o){
-      try{URL.revokeObjectURL(bu);}catch(e){}
-      return o;
-    });
-  }
-  var src=f&&(f.dataUrl||f.src||f.url||f.image||f.data);
-  if(typeof src==='string')return normFrame(src);
-  if(f&&f.blob)return normFrame(f.blob);
-  var el=(f&&f.canvas)?f.canvas:f;
-  if(el&&(el.videoWidth||el.naturalWidth||el.width)){
-    var w=el.videoWidth||el.naturalWidth||el.width;
-    var h=el.videoHeight||el.naturalHeight||el.height;
-    var full=drawScaled(el,w,h,1600,0.80);
-    var th=drawScaled(el,w,h,160,0.65);
-    return loadImg(full).then(function(im){
-      return {img:im,fullDu:full,thumbDu:th};
-    });
-  }
-  return Promise.reject(new Error('bad frame'));
-}
-function num(v){
-  var n=parseFloat(String(v==null?'':v).replace(/[^0-9.]/g,''));
-  return (isFinite(n)&&n>0)?n:null;
-}
-function cropPocket(im,box,row,col,rows,cols){
-  try{
-    var iw=im.naturalWidth||im.width;
-    var ih=im.naturalHeight||im.height;
-    var x0=0,y0=0,x1=0,y1=0;
-    if(Array.isArray(box)&&box.length===4
-       &&box[2]>box[0]+15&&box[3]>box[1]+15){
-      y0=box[0]/1000;x0=box[1]/1000;
-      y1=box[2]/1000;x1=box[3]/1000;
-    }else if(rows>0&&cols>0&&row>0&&col>0){
-      x0=(col-1)/cols;y0=(row-1)/rows;
-      x1=col/cols;y1=row/rows;
-    }else return '';
-    var px=Math.max(0,Math.floor(x0*iw));
-    var py=Math.max(0,Math.floor(y0*ih));
-    var pw=Math.max(8,Math.min(iw-px,Math.round((x1-x0)*iw)));
-    var ph=Math.max(8,Math.min(ih-py,Math.round((y1-y0)*ih)));
-    var th=112,tw=Math.max(24,Math.round(pw*(th/ph)));
-    var cv=document.createElement('canvas');
-    cv.width=tw;cv.height=th;
-    cv.getContext('2d').drawImage(im,px,py,pw,ph,0,0,tw,th);
-    return cv.toDataURL('image/jpeg',0.72);
-  }catch(e){return '';}
-}
-function fetchPrices(pg){
-  var cards=pg.cards||[],idx=0,act=0,hit=false;
-  function doneCheck(){
-    if(idx>=cards.length&&act===0){
-      pg.status='done';
-      pg.msg='Done - '+cards.length+' card'
-        +(cards.length===1?'':'s');
-      if(hit){beep(1040,0.08,0.06);beep(1320,0.12,0.06,0.09);}
-      save();render();
-    }else next();
-  }
-  function next(){
-    while(act<3&&idx<cards.length){
-      (function(c){
-        act++;
-        var g=String(c.game||'').replace('Pokemon','Pok\u00e9mon');
-        var q=String(c.name||c.number||'').trim();
-        if(!q){act--;setTimeout(doneCheck,0);return;}
-        var u=base()+'/api/search?q='+encodeURIComponent(q)
-          +'&game='+encodeURIComponent(g)+'&lang=ALL';
-        _origFetch(u).then(function(r){
-          return r.ok?r.json():null;
-        }).then(function(d){
-          var ls=(d&&(d.items||d.results||d.cards))||[];
-          if(!Array.isArray(ls)||!ls.length)return;
-          var lw=q.toLowerCase();
-          var sc=String(c.setCode||'').toLowerCase();
-          var best=ls.find(function(x){
-            var xn=String((x&&x.name)||'').toLowerCase();
-            var xs=String((x&&(x.setCode||x.set||''))).toLowerCase();
-            return xn.indexOf(lw)!==-1&&sc&&xs.indexOf(sc)!==-1;
-          })||ls.find(function(x){
-            return String((x&&x.name)||'')
-              .toLowerCase().indexOf(lw)!==-1;
-          })||ls[0];
-          if(!best)return;
-          var mv=best.marketPrice!=null?best.marketPrice
-            :(best.market!=null?best.market
-            :(best.price!=null?best.price:best.loosePrice));
-          var bv=best.buylistPrice!=null?best.buylistPrice
-            :(best.buylist!=null?best.buylist
-            :(best.bestBuylist!=null?best.bestBuylist:best.topOffer));
-          c.market=num(mv);c.buylist=num(bv);
-          c.store=String(best.store||best.shop||best.storeName
-            ||best.vendor||'').trim();
-          if(c.buylist&&c.buylist>0)hit=true;
-        }).catch(function(){}).then(function(){
-          act--;render();doneCheck();
-        });
-      })(cards[idx++]);
-    }
-    if(!cards.length){
-      pg.status='done';pg.msg='No cards found';save();render();
-    }
-  }
-  next();
-}
-function runPage(pg){
-  var mi=memImg[pg.id];
-  if(!mi||!mi.fullDu){
-    pg.status='error';pg.msg='Image missing';render();
-    return Promise.resolve();
-  }
-  pg.status='scanning';
-  pg.msg='Scanning every card in photo...';render();
-  var ac=typeof AbortController!=='undefined'
-    ?new AbortController():null;
-  var tid=ac?setTimeout(function(){ac.abort();},45000):null;
-  var bd=JSON.stringify({
-    mode:'binder',noCache:true,
-    mimeType:'image/jpeg',imageBase64:mi.fullDu
-  });
-  var op={method:'POST',body:bd,
-    headers:{'Content-Type':'application/json'}};
-  if(ac)op.signal=ac.signal;
-  return _origFetch(base()+'/api/scan-card',op).then(function(r){
-    if(tid)clearTimeout(tid);
-    if((r.status===429||r.status===502||r.status===503)&&!pg._rt){
-      pg._rt=1;pg.msg='Busy ('+r.status+') - retrying...';render();
-      return new Promise(function(res){setTimeout(res,2200);})
-        .then(function(){return runPage(pg);});
-    }
-    if(!r.ok){
-      pg.status='error';
-      pg.msg=(r.status===401||r.status===403)
-        ?('Key error '+r.status):('AI HTTP '+r.status);
-      save();render();return;
-    }
-    return r.text().then(function(tx){
-      var d=null;try{d=JSON.parse(tx);}catch(e){}
-      if(!d||d.ok===false){
-        pg.status='error';
-        pg.msg='AI error: '+String((d&&d.error)||tx.slice(0,36)||'bad');
-        save();render();return;
-      }
-      var cs=Array.isArray(d.cards)?d.cards:[];
-      pg.cols=d.cols||0;pg.rows=d.rows||0;
-      pg.cards=cs.map(function(c){
-        return {
-          row:c.row||0,col:c.col||0,game:c.game||'Unknown',
-          name:c.name||'?',setCode:c.setCode||'',
-          number:c.number||'',
-          thumb:cropPocket(mi.img,c.box,c.row,c.col,pg.rows,pg.cols),
-          market:null,buylist:null,store:''
-        };
-      });
-      if(!pg.cards.length){
-        pg.status='error';pg.msg='No cards detected - Retry';
-        save();render();return;
-      }
-      beep(720,0.06,0.05);
-      pg.status='pricing';
-      pg.msg='Found '+pg.cards.length+' cards - pricing...';
-      save();render();fetchPrices(pg);
-    });
-  }).catch(function(e){
-    if(tid)clearTimeout(tid);
-    if(!pg._rt&&!(e&&e.name==='AbortError')){
-      pg._rt=1;pg.msg='Net glitch - retrying...';render();
-      return new Promise(function(res){setTimeout(res,1600);})
-        .then(function(){return runPage(pg);});
-    }
-    pg.status='error';
-    pg.msg=(e&&e.name==='AbortError')?'Timed out - Retry':'Net error';
-    save();render();
-  });
-}
-function pumpPages(){
-  if(pAct||!pQ.length)return;
-  pAct=1;
-  var pg=pQ.shift();
-  runPage(pg).then(function(){pAct=0;pumpPages();});
-}
-window.__brBinderSnap=function(frame){
-  window.__brMode='binder';
-  beep(460,0.04,0.06);
-  var id='bp'+Date.now()+Math.floor(Math.random()*999);
-  var mx=0;
-  pages.forEach(function(x){if((x.num||0)>mx)mx=x.num;});
-  var pg={
-    id:id,ts:Date.now(),num:mx+1,status:'queued',
-    msg:'Queued - keep snapping',cols:0,rows:0,cards:[],thumbDu:''
-  };
-  pages.unshift(pg);render();
-  normFrame(frame).then(function(o){
-    pg.thumbDu=o.thumbDu;memImg[id]=o;save();
-    pQ.push(pg);pumpPages();
-  }).catch(function(){
-    pg.status='error';pg.msg='Frame capture failed';render();
-  });
-};
-readMode();
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',render);
-}else render();
-setTimeout(render,700);
-setTimeout(render,1600);
-})();
-
-</script>
-<script src="fix-scan.js"></script>
-<script src="fix-locator.js"></script>
 </body></html>
