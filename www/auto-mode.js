@@ -172,9 +172,9 @@
       const data = await res.json();
       const card = (data.cards && data.cards[0]) || data.card || data;
       if (card && (card.name || card.cardName)) {
-        hud.style.display = "block";
+        if (window.pushAutoBannerCard) { window.pushAutoBannerCard(card); } else { hud.style.display = "block"; }
         hud.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><div><div style="font-weight:900;font-size:15px;">${card.name || card.cardName}</div><div style="font-size:11px;color:#a1a1aa;">${card.set_name || card.set || "Detected"}</div></div><div style="text-align:right;"><div style="color:#00ff66;font-weight:900;font-size:16px;">$${Number(card.top_buylist_aud || card.buylist || 0).toFixed(2)}</div><div style="color:#ff3b7f;font-weight:700;font-size:11px;">Mkt $${Number(card.market_price_aud || card.marketPrice || card.market_price || card.market || card.price || card.ungraded || card.loose_price || 0).toFixed(2)}</div></div></div>`;
-        stat.textContent = "⚡ HIT — NEXT CARD";
+        } stat.textContent = "⚡ HIT — NEXT CARD";
       }
     } catch { stat.textContent = "⚡ HUNTING..."; }
     finally { clearTimeout(tid); busy = false; }
