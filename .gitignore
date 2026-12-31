@@ -14,3 +14,7 @@ android/local.properties
 .DS_Store
 .vercel
 .env*
+.env.*
+*.bak*
+.br_turbo.js
+.need_deploy

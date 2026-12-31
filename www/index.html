@@ -1660,7 +1660,9 @@ video, canvas {
                 <div class="text-[10px] font-bold uppercase tracking-wide ${state.payoutMode === 'credit' ? 'text-sky-400' : 'text-emerald-400'}">
                   ${best ? (state.payoutMode === 'credit' ? 'Store Credit' : 'Cash Offer') : 'Status'}
                 </div>
-                <div class="flex flex-col sm:items-end gap-0.5 tabular-nums"><div class="text-[11px] font-bold" style="color:#ff4d6d;">Mkt ${Number(card.priceAud || 0) > 0 ? '$' + Number(card.priceAud).toFixed(2) : '—'}</div><div class="text-lg font-extrabold" style="color:${best ? '#22c55e' : '#64748b'};">${best ? fmt(price) : 'No Feed'}</div></div>
+                <div class="text-lg font-extrabold tabular-nums ${best ? 'text-white' : 'text-slate-500'}">
+                  ${best ? fmt(price) : 'No Feed'}
+                </div>
               </div>
               ${best
                 ? `<button data-batch-id="${esc(card.id)}" class="batch-btn px-3 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
@@ -3872,7 +3874,7 @@ video, canvas {
               <div class="text-[11px] text-slate-400 truncate">${esc(c.game)} · ${esc(c.setCode)}</div>
             </div>
             <div class="flex flex-col items-end gap-1 shrink-0">
-              <div class="flex flex-col items-end gap-0.5 tabular-nums"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-900 border border-emerald-500/40" style="color:#22c55e;">×${c.qty || 1} · Buy ${(() => { const o = Array.isArray(c.offers) && c.offers[0]; const b = o ? (state.payoutMode === 'credit' ? o.credit : o.cash) : (Number(c.priceAud || 0) > 0 ? Number(c.priceAud) * (state.payoutMode === 'credit' ? 0.75 : 0.65) : 0); return b > 0 ? '$' + Number(b).toFixed(2) : '—'; })()}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900 border border-rose-500/30" style="color:#ff4d6d;">Mkt ${Number(c.priceAud || 0) > 0 ? '$' + Number(c.priceAud).toFixed(2) : 'Logged'}</span></div>
+              <span class="text-[10px] font-extrabold ${vsGetPriceTier(c.priceAud).text} bg-slate-800 px-2 py-0.5 rounded-full">×${c.qty || 1}${Number(c.priceAud || 0) > 0 ? " · $" + Number(c.priceAud).toFixed(2) : " · Logged"}</span>
               <div class="flex items-center gap-1">
                 <button type="button" onclick="vsCycleCondition(${idx})" class="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300 cursor-pointer">${esc(c.condition || 'NM')}</button>
                 <button type="button" onclick="vsToggleFoil(${idx})" class="text-[9px] font-black px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-purple-300 cursor-pointer">${esc(c.variant || 'Raw')}</button>
@@ -8064,130 +8066,5 @@ window.blBuylistBadgeHtml = function(amount, mode) {
   const label = Number.isFinite(n) && n > 0 ? tag + ' ' + window.blFmtAud(n) : tag + ' —';
   return '<span style="color:#22c55e;font-weight:700;font-variant-numeric:tabular-nums;">' + label + '</span>';
 };
-</script>
-<script>
-(function() {
-  if (window.blBinderQueue) return;
-  const state = { jobs: [], running: false, nextId: 1 };
-
-  function ensureStackUi() {
-    let el = document.getElementById('bl-binder-stack');
-    if (el) return el;
-    el = document.createElement('div');
-    el.id = 'bl-binder-stack';
-    el.style.cssText = 'position:fixed;right:10px;bottom:84px;z-index:9990;display:flex;flex-direction:column;gap:6px;max-width:210px;pointer-events:none;';
-    document.body.appendChild(el);
-    return el;
-  }
-
-  function renderStack() {
-    const host = ensureStackUi();
-    const active = state.jobs.filter(j => j.status !== 'done').slice(-4);
-    if (!active.length) { host.innerHTML = ''; return; }
-    host.innerHTML = active.map(j => {
-      const col = j.status === 'error' ? '#ff4d6d' : (j.status === 'scanning' ? '#22c55e' : '#eab308');
-      const label = j.status === 'scanning' ? 'Scanning grid...' : (j.status === 'error' ? 'Retry needed' : 'Queued page');
-      return '<div style="background:rgba(10,12,16,0.92);border:1px solid rgba(255,255,255,0.14);border-left:3px solid ' + col + ';border-radius:10px;padding:6px 9px;color:#f8fafc;font-size:11px;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,0.45);">'
-        + '<div style="font-weight:800;">Page #' + j.id + ' · ' + label + '</div>'
-        + '<div style="color:#94a3b8;font-size:10px;">' + (j.cols || 3) + 'x' + (j.rows || 3) + ' grid · ' + (j.found || 0) + ' matched</div>'
-        + '</div>';
-    }).join('');
-  }
-
-  async function drain() {
-    if (state.running) return;
-    state.running = true;
-    try {
-      while (true) {
-        const job = state.jobs.find(j => j.status === 'queued');
-        if (!job) break;
-        job.status = 'scanning';
-        renderStack();
-        try {
-          if (typeof window.vsRunQueuedBinderJob === 'function') {
-            await window.vsRunQueuedBinderJob(job);
-          } else if (typeof vsScanBinderPage === 'function' && job.canvas) {
-            await vsScanBinderPage(job.canvas, job.stage || document.getElementById('vs-stage'));
-          }
-          job.status = 'done';
-        } catch (err) {
-          console.error('Binder queue job failed:', err);
-          job.status = 'error';
-        }
-        renderStack();
-      }
-    } finally {
-      state.running = false;
-    }
-  }
-
-  window.blBinderQueue = {
-    enqueue(opts) {
-      const job = Object.assign({
-        id: state.nextId++,
-        status: 'queued',
-        cols: 3,
-        rows: 3,
-        found: 0,
-        createdAt: Date.now()
-      }, opts || {});
-      state.jobs.push(job);
-      renderStack();
-      drain();
-      return job.id;
-    },
-    list() { return state.jobs.slice(); }
-  };
-})();
-</script>
-<script>
-(function() {
-  if (window.__blMatchAlertInstalled) return;
-  window.__blMatchAlertInstalled = true;
-
-  function pulseRing() {
-    try {
-      const host = document.getElementById('bl-binder-stack') || document.body;
-      const ring = document.createElement('div');
-      ring.style.cssText = 'position:fixed;right:18px;bottom:92px;width:44px;height:44px;border-radius:999px;border:3px solid #22c55e;pointer-events:none;z-index:9999;opacity:0.95;transform:scale(0.6);transition:transform 420ms ease-out,opacity 420ms ease-out;';
-      host.appendChild(ring);
-      requestAnimationFrame(() => {
-        ring.style.transform = 'scale(1.9)';
-        ring.style.opacity = '0';
-      });
-      setTimeout(() => ring.remove(), 480);
-    } catch (_) {}
-  }
-
-  window.blPlayMatchDingDing = function(priceAud) {
-    pulseRing();
-    try {
-      if (typeof window.vsUnlockAudio === 'function') window.vsUnlockAudio();
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      const ctx = window.__blAudioCtx || new Ctx();
-      window.__blAudioCtx = ctx;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      const now = ctx.currentTime;
-      [0, 0.14].forEach((offset, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(i === 0 ? 1046.5 : 1318.5, now + offset);
-        gain.gain.setValueAtTime(0.0001, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + offset);
-        osc.stop(now + offset + 0.15);
-      });
-    } catch (_) {
-      if (typeof window.vsBeep === 'function') {
-        try { window.vsBeep('success', Number(priceAud) || 0); } catch (__) {}
-      }
-    }
-  };
-})();
 </script>
 </body></html>
