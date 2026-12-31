@@ -71,7 +71,62 @@ export default async function handler(req, res) {
           'Content-Type': 'application/json',
           'x-goog-api-key': apiKey
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify((() => {
+const gc = Object.assign({}, payload.generationConfig);
+delete gc.thinkingBudget; delete gc.thinking_budget;
+delete gc.temperature; delete gc.topP; delete gc.topK;
+delete gc.top_p; delete gc.top_k;
+const __rb = (typeof req !== 'undefined' && req && req.body)
+ ? (typeof req.body === 'string'
+  ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })()
+  : req.body)
+ : {};
+const __pts = (payload.contents && payload.contents[0]
+ && payload.contents[0].parts) || [];
+const __imgs = __pts.filter(x => x && (x.inlineData || x.inline_data));
+if (__rb.mode === 'binder') {
+__imgs.push({ text: 'Binder page of trading cards. '
+ + 'Count cols, rows, and every visible card (skip empty). '
+ + 'Return JSON: cols, rows, cardCount, cards[] in reading order. '
+ + 'Each card: row (1+), col (1+), game (Pokemon, '
+ + 'Magic: The Gathering, Yu-Gi-Oh!, or One Piece), '
+ + 'name, setCode, number, box ([ymin,xmin,ymax,xmax] 0-1000).' });
+payload.contents = [{ parts: __imgs }];
+delete payload.systemInstruction; delete payload.system_instruction;
+gc.mediaResolution = 'MEDIA_RESOLUTION_HIGH';
+gc.thinkingConfig = { thinkingLevel: 'MINIMAL' };
+gc.responseMimeType = 'application/json';
+gc.responseSchema = { type: 'OBJECT', properties: {
+ cols: { type: 'INTEGER' }, rows: { type: 'INTEGER' },
+ cardCount: { type: 'INTEGER' },
+ cards: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+  row: { type: 'INTEGER' }, col: { type: 'INTEGER' },
+  game: { type: 'STRING' }, name: { type: 'STRING' },
+  setCode: { type: 'STRING' }, number: { type: 'STRING' },
+  box: { type: 'ARRAY', items: { type: 'INTEGER' } }
+ }, required: ['name'] } }
+}, required: ['cols', 'rows', 'cards'] };
+gc.maxOutputTokens = 4096;
+}
+else if (__rb.mode === 'grid') {
+__imgs.push({ text: 'Count card grid. JSON: isCard, cols, rows.' });
+payload.contents = [{ parts: __imgs }];
+delete payload.systemInstruction; delete payload.system_instruction;
+gc.mediaResolution = 'MEDIA_RESOLUTION_MEDIUM';
+gc.thinkingConfig = { thinkingLevel: 'MINIMAL' };
+gc.responseMimeType = 'application/json';
+gc.responseSchema = { type: 'OBJECT', properties: {
+ isCard: { type: 'BOOLEAN' }, cols: { type: 'INTEGER' },
+ rows: { type: 'INTEGER' } }, required: ['isCard','cols','rows'] };
+gc.maxOutputTokens = 64;
+} else {
+gc.mediaResolution = 'MEDIA_RESOLUTION_MEDIUM';
+gc.thinkingConfig = { thinkingLevel: 'MINIMAL' };
+gc.maxOutputTokens = 160;
+}
+payload.generationConfig = gc;
+return payload;
+})())
       }
     );
 
@@ -93,7 +148,28 @@ export default async function handler(req, res) {
       return res.status(502).json({ ok: false, error: 'Model returned non-JSON output' });
     }
 
-    return res.status(200).json({
+    if (parsed && Array.isArray(parsed.cards)) {
+  const __cs = parsed.cards.map(c => ({
+    row: parseInt(c && c.row, 10) || 0,
+    col: parseInt(c && c.col, 10) || 0,
+    game: String((c && c.game) || 'Unknown').trim(),
+    name: String((c && c.name) || '').trim(),
+    setCode: String((c && c.setCode) || '').trim(),
+    number: String((c && c.number) || '').trim(),
+    box: Array.isArray(c && c.box) && c.box.length === 4
+      ? c.box.map(n => Math.max(0, Math.min(1000,
+          Math.round(Number(n) || 0))))
+      : null
+  })).filter(c => c.name || c.number || c.box);
+  return res.status(200).json({
+    ok: true, mode: 'binder',
+    cols: Math.max(0, Math.min(6, parseInt(parsed.cols, 10) || 0)),
+    rows: Math.max(0, Math.min(6, parseInt(parsed.rows, 10) || 0)),
+    cardCount: __cs.length, cards: __cs
+  });
+}
+if (parsed && typeof parsed.cols !== 'undefined' && typeof parsed.rows !== 'undefined') { return res.status(200).json({ ok: true, mode: 'grid', isCard: Boolean(parsed.isCard), cols: Math.max(0, Math.min(6, parseInt(parsed.cols, 10) || 0)), rows: Math.max(0, Math.min(6, parseInt(parsed.rows, 10) || 0)) }); }
+      return res.status(200).json({
       ok: true,
       isCard: Boolean(parsed.isCard),
       game: String(parsed.game || 'Unknown').trim(),
