@@ -8140,4 +8140,54 @@ window.blBuylistBadgeHtml = function(amount, mode) {
   };
 })();
 </script>
+<script>
+(function() {
+  if (window.__blMatchAlertInstalled) return;
+  window.__blMatchAlertInstalled = true;
+
+  function pulseRing() {
+    try {
+      const host = document.getElementById('bl-binder-stack') || document.body;
+      const ring = document.createElement('div');
+      ring.style.cssText = 'position:fixed;right:18px;bottom:92px;width:44px;height:44px;border-radius:999px;border:3px solid #22c55e;pointer-events:none;z-index:9999;opacity:0.95;transform:scale(0.6);transition:transform 420ms ease-out,opacity 420ms ease-out;';
+      host.appendChild(ring);
+      requestAnimationFrame(() => {
+        ring.style.transform = 'scale(1.9)';
+        ring.style.opacity = '0';
+      });
+      setTimeout(() => ring.remove(), 480);
+    } catch (_) {}
+  }
+
+  window.blPlayMatchDingDing = function(priceAud) {
+    pulseRing();
+    try {
+      if (typeof window.vsUnlockAudio === 'function') window.vsUnlockAudio();
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = window.__blAudioCtx || new Ctx();
+      window.__blAudioCtx = ctx;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      [0, 0.14].forEach((offset, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(i === 0 ? 1046.5 : 1318.5, now + offset);
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + offset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.15);
+      });
+    } catch (_) {
+      if (typeof window.vsBeep === 'function') {
+        try { window.vsBeep('success', Number(priceAud) || 0); } catch (__) {}
+      }
+    }
+  };
+})();
+</script>
 </body></html>
